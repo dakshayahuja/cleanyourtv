@@ -21,7 +21,7 @@ launcher" in this fork, that is the set and that is the folder: start from its R
   none uninstalled. Includes `launcherx` (Google TV home) and `setupwraith`.
 - **Home:** the Clean Your TV launcher (`com.gathin.tvhome`), theme `examples/tcl-55q6c-google-tv/config.json`:
   dock PS5 · YouTube · Spotify · Netflix · Hotstar · Twitch · Prime, 7 columns, other apps hidden behind the
-  top-bar library button, cinematic home, greeting "Dakshay", `compact_inputs`, `wrap_dock`, `show_stats`, `app_glow`, and the Onyx theme's look (dark #0E0F12 base, no greeting, no dock band, rim focus) with `app_glow` kept on.
+  top-bar library button, cinematic home, `compact_inputs`, `wrap_dock`, `show_stats`, `app_glow`, and the Onyx theme's look (dark #0E0F12 base, no greeting, no dock band, rim focus) with `app_glow` kept on.
 - **Add-ons (3.6 preview):** Weather (`io.github.sumyabazar1.weather`, from `addons/weather/`), shown as a card
   in the row under the dock; city Hyderabad, Telangana (set in the app).
 - **Launcher version:** 2.5 is installed (branch `main`). 3.6 is prepared on branch `upgrade-3.6`; the 2.5 APK
