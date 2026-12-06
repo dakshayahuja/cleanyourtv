@@ -215,6 +215,7 @@ final class WallpaperPlayer {
                 if (bitmap == null) {
                     files.remove(next);
                     Log.w("TvHome.Wallpaper", "Skipping unreadable image: " + next.getName());
+                    skip = force;   // a skip press still moves on, to the next readable picture
                     update();
                     return;
                 }
