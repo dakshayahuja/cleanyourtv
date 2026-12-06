@@ -55,5 +55,15 @@
   "cinematic_home": true,
   "greeting_name": "Dakshay",
   "wrap_dock": true,
-  "app_glow": true
+  "app_glow": true,
+  "background_color": "#0E0F12",
+  "wallpaper": false,
+  "sky_intensity": 0,
+  "show_greeting": false,
+  "dock_title": false,
+  "dock_band": false,
+  "ambient_glow": false,
+  "glass_style": "rim",
+  "focus_overshoot": false,
+  "advanced_effects": true
 }
