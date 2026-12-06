@@ -49,7 +49,7 @@
     "185:in.startv.hotstar",
     "186:tv.cleanyourtv.ps5"
   ],
-  "icon_only_inputs": true,
+  "compact_inputs": true,
   "show_library_pill": false,
   "show_stats": true,
   "cinematic_home": true,

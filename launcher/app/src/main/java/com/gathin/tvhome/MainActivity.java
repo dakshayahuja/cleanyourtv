@@ -887,6 +887,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             makeIconOnly((TextView) btnSettings);
         }
         if (cfg.iconOnlyInputs) makeIconOnly((TextView) btnInputs);
+        compactInputs = cfg.compactInputs && !cfg.topMenu;
+        if (compactInputs) {
+            // compact_inputs: Inputs leaves the start of the bar and sits just before the library button
+            // (or Settings), as a round button with the input-source icon.
+            ViewGroup bar = (ViewGroup) btnInputs.getParent();
+            View before = btnLibraryTop.getVisibility() == View.VISIBLE ? btnLibraryTop : btnSettings;
+            bar.removeView(btnInputs);
+            bar.addView(btnInputs, bar.indexOfChild(before));
+            ((TextView) btnInputs).setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_input_source, 0, 0, 0);
+            if (!cfg.iconOnlyInputs) makeIconOnly((TextView) btnInputs);
+        }
         iconOnlyVpn = vpnPill && cfg.iconOnlyVpn;
         if (iconOnlyVpn) {
             vpnPlainBackground = btnVpn.getBackground().getConstantState();
@@ -909,7 +920,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
                 return true;
             }
-            int firstButton = btnInputs.getVisibility() == View.VISIBLE ? R.id.btnInputs : firstTopButton().getId();
+            int firstButton = btnInputs.getVisibility() == View.VISIBLE && !compactInputs
+                    ? R.id.btnInputs : firstTopButton().getId();
             int leftButton = rtlMenuBar ? R.id.btnSettings : firstButton;
             int rightButton = rtlMenuBar ? firstButton : R.id.btnSettings;
             if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return v.getId() == leftButton;
@@ -3053,7 +3065,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /** config.xml icon_only_buttons. */
     private boolean iconOnlyButtons;
+    /** wrap_dock: Left/Right at the dock's ends go round to its other end. */
     private boolean wrapDock;
+    /** compact_inputs: Inputs moved to just before the library button, so it is no longer the bar's left end. */
+    private boolean compactInputs;
     /** config.xml top_menu: Inputs, Wi-Fi and Settings folded into one gear. */
     private boolean topMenu;
     /** show_inputs_pill as configured: top_menu clears showInputsPill, so its Inputs row reads this. */

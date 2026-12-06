@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Undo everything done on the TCL 55Q6C: bring Google TV's home back, re-enable every disabled package, reset the
 # launcher theme, remove the PS5 shortcut and give the launcher's AUTO_START op back to TCL's default.
-# Run from the repo root with USB debugging on:  TV_HOST=192.168.0.15 examples/tcl-55q6c-google-tv/restore-all.sh
+# Run from the repo root with USB debugging on:  TV_HOST=<tv ip> examples/tcl-55q6c-google-tv/restore-all.sh
 set -euo pipefail
 D="$(dirname "$0")"
 tools/restore.sh "$D/debloat.txt" com.google.android.apps.tv.launcherx

@@ -1,5 +1,7 @@
 # AGENTS.md
 
+**Personal fork: read [MY-TV.md](MY-TV.md) first.**
+
 Instructions for coding agents (Claude Code, Codex, Gemini CLI, Cursor, Copilot, DeepSeek Harness and
 others) working in this repository. People should start with [README.md](README.md) and
 [CONTRIBUTING.md](CONTRIBUTING.md); this file repeats their rules in the form an agent needs, and links

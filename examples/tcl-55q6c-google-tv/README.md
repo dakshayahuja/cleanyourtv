@@ -96,11 +96,15 @@ The banner is the PlayStation app icon from Wikimedia Commons (`PlayStation_App_
 ## Launcher options added for this set
 
 The 3.6 theme carries over the seven favourites, PS5 shortcut, remote shortcuts and the system stats line.
-It uses the upstream `icon_only_inputs` and `show_library_pill` settings in place of the original fork's
-Inputs and library changes. In 2.5 the top bar ran Wi-Fi, Inputs, App Library, Settings. Check the order
-and icon appearance on the TV before calling the 3.6 layout a visual match.
+Two launcher options from the 2.5 fork are ported to 3.6, each off by default and switched on in `config.json`:
 
+- `compact_inputs`: Inputs becomes a round icon-only button (`ic_input_source`, a screen with an arrow going in)
+  just left of the library button, so the top bar runs Wi-Fi, Inputs, App Library, Settings as on 2.5. The top
+  bar's left-edge guard uses whichever button is leftmost.
 - `wrap_dock`: Right on the last dock app goes to the first, Left on the first to the last.
+
+The 2.5 fork also hid the "App library" pill after the last row when `library_button` was on; 3.6 has this
+upstream as `show_library_pill: false`.
 
 The fork's `main` branch records the 2.5 setup. Its theme matches the live 2.5 theme except for
 `show_stats: true`, which was enabled later. The installed APK and the live theme were backed up
