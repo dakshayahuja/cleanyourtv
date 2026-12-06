@@ -35,6 +35,19 @@ launcher" in this fork, that is the set and that is the folder: start from its R
 - **Kept on purpose:** all streaming apps, Play Store / Services, Chromecast (`mediashell`), voice (`katniss`),
   AirPlay, Miracast, Game Bar / Game Master (`com.tcl.gamebar`), every `com.tcl.tv*`, `com.mediatek.*`, `com.dolby.*`.
 
+## Local setup on the owner's Mac
+
+- Repo: `~/Documents/cleanyourtv` (branch `upgrade-3.6` for 3.6, `main` for the 2.5 baseline). Do not merge
+  upstream `main` into `upgrade-3.6`: it stays on the v3.6.0 release plus the TCL setup.
+- Toolchain and backups: `~/Documents/cleanyourtv-work`
+  - adb: `~/Documents/cleanyourtv-work/android/platform-tools/adb`
+  - JDK 17: `~/Documents/cleanyourtv-work/stock-3.6/toolchain/zulu17.54.21-ca-jdk17.0.13-macosx_aarch64`
+  - Android SDK: `~/Documents/cleanyourtv-work/stock-3.6/toolchain/sdk`, Gradle cache `~/Documents/cleanyourtv-work/stock-3.6/gradle`
+  - **Signing key:** `~/Documents/cleanyourtv-work/stock-3.6/android-user/debug.keystore` (build with
+    `ANDROID_USER_HOME` set to that folder). Every 3.6 build installed on the TV is signed with it, and updates
+    need the same key. Keep a backup.
+  - 2.5 backup: `~/Documents/cleanyourtv-work/upgrade-backup/` (installed 2.5 APK and live theme)
+
 ## Working on it
 
 1. Ask the owner to switch **USB debugging** on (Settings → System → Developer options) and accept the prompt.
