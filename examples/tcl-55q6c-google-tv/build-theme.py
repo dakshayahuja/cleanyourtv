@@ -6,7 +6,8 @@ collection, each renamed <theme>-<file> so names never collide, and merges their
     python3 -I examples/tcl-55q6c-google-tv/build-theme.py [out_dir]
     TV_HOST=<tv ip> tools/theme.sh <out_dir>
 
-out_dir defaults to ~/Documents/cleanyourtv-work/tv-theme and is replaced on every run.
+out_dir defaults to ~/Documents/cleanyourtv-work/tv-theme.nosync (".nosync" keeps iCloud from making
+" 2" copies of the pictures) and is replaced on every run.
 """
 import json
 import shutil
@@ -21,7 +22,7 @@ PICTURE = {".jpg", ".jpeg", ".png", ".webp"}
 
 
 def main() -> None:
-    out = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else Path.home() / "Documents/cleanyourtv-work/tv-theme"
+    out = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else Path.home() / "Documents/cleanyourtv-work/tv-theme.nosync"
     if out.exists():
         shutil.rmtree(out)
     walls = out / "wallpapers"
@@ -50,7 +51,26 @@ def main() -> None:
     (walls / "captions.txt").write_text(
         "# Merged from the source themes' captions.txt; credits are in themes/<name>/CREDITS.md\n"
         + "\n".join(captions) + "\n", encoding="utf-8")
+    write_index(out, captions)
     print(f"{out}: {count} pictures from {', '.join(SOURCES)}")
+
+
+def write_index(out: Path, captions: list) -> None:
+    """index.html beside the pictures: every one of them with its caption, to look through on the Mac."""
+    import html
+    cards = []
+    for i, line in enumerate(captions, 1):
+        name, caption = line.split("\t", 1)
+        cards.append(f'<figure><img loading="lazy" src="wallpapers/{html.escape(name)}">'
+                     f'<figcaption><b>{i}. {html.escape(caption)}</b><span>{html.escape(name)}</span></figcaption></figure>')
+    (out / "index.html").write_text(
+        '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">'
+        '<title>TV Wallpapers</title><style>body{background:#0e0f12;color:#e6edf3;font:15px system-ui;margin:0;'
+        'padding:16px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}'
+        'figure{margin:0;background:#161b22;border-radius:8px;overflow:hidden}img{width:100%;aspect-ratio:16/9;'
+        'object-fit:cover;display:block}figcaption{padding:8px;display:flex;flex-direction:column}'
+        'span{color:#9aa7b4;font-size:12px}</style>'
+        f'<h1>{len(cards)} wallpapers in shuffle</h1><div class=g>{"".join(cards)}</div>\n', encoding="utf-8")
 
 
 if __name__ == "__main__":

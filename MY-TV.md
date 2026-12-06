@@ -22,14 +22,15 @@ launcher" in this fork, that is the set and that is the folder: start from its R
 - **Home:** the Clean Your TV launcher (`com.gathin.tvhome`), theme `examples/tcl-55q6c-google-tv/config.json`:
   dock PS5 · YouTube · Spotify · Netflix · Hotstar · Prime · Twitch, 7 columns, other apps hidden behind the
   top-bar library button, cinematic home, greeting "Dakshay", `compact_inputs`, `wrap_dock`, `app_glow`, no stats line, and the Onyx theme's look (dark #0E0F12 base, no dock band, rim focus) with the greeting and `app_glow` kept on.
-- **Add-ons (3.6 preview):** Weather (`io.github.sumyabazar1.weather`, from `addons/weather/`), shown as a card
-  in the row under the dock; city Hyderabad, Telangana (set in the app). With `game_day` set to the
+- **Add-ons:** Weather (`io.github.sumyabazar1.weather`, from `addons/weather/`, hidden from the dock);
+  city Hyderabad, Telangana (set in the app). With `game_day` set to the
   Weather package, its reading shows under the clock ("HYDERABAD · AQI 143" / "29° Partly cloudy"),
   through the fork's `headline` column for game_day rows.
-- **Launcher version:** 2.5 is installed (branch `main`). 3.6 is prepared on branch `upgrade-3.6`; the 2.5 APK
-  was signed with a debug key that is lost, so 3.6 cannot update it in place: it needs 2.5 removed first.
-  A side-by-side preview is built with `-PlauncherApplicationId=com.gathin.tvhome.preview`; uninstall it
-  before installing the real 3.6, since it also answers the Home intent.
+- **Launcher version:** 3.6 (branch `upgrade-3.6`) has been Home since 6 December 2026. 2.5 and the side-by-side
+  preview were uninstalled. Updates install over it with `adb install -r` only when signed with the key below.
+  A preview can still be built with `-PlauncherApplicationId=com.gathin.tvhome.preview`; uninstall it after,
+  since it also answers the Home intent. After a reinstall, toggle the key helpers off and on
+  (`enabled_accessibility_services`), or they stay unbound.
 - **PS5 tile:** `tv.cleanyourtv.ps5`, source in `examples/tcl-55q6c-google-tv/ps5-shortcut/`.
 - **Remote:** YouTube 190, Netflix 4062, Prime 4099, Red 183 → YouTube, Green 184 → Spotify, Yellow 185 →
   Hotstar, Blue 186 → PS5, Channel 4020 → next wallpaper (on Home). Needs `appops set com.gathin.tvhome AUTO_START allow; appops write-settings`, or the key
@@ -47,7 +48,9 @@ launcher" in this fork, that is the set and that is the folder: start from its R
   - Android SDK: `~/Documents/cleanyourtv-work/stock-3.6/toolchain/sdk`, Gradle cache `~/Documents/cleanyourtv-work/stock-3.6/gradle`
   - **Signing key:** `~/Documents/cleanyourtv-work/stock-3.6/android-user/debug.keystore` (build with
     `ANDROID_USER_HOME` set to that folder). Every 3.6 build installed on the TV is signed with it, and updates
-    need the same key. Keep a backup.
+    need the same key. Backups: `~/.cleanyourtv-keystore/debug.keystore` and
+    `~/Documents/cleanyourtv-work/debug.keystore.backup-2026-12-06`. Build folders are symlinked to
+    `~/Library/Caches/cleanyourtv-build` so iCloud doesn't copy them.
   - 2.5 backup: `~/Documents/cleanyourtv-work/upgrade-backup/` (installed 2.5 APK and live theme)
 
 ## Working on it
@@ -59,9 +62,9 @@ launcher" in this fork, that is the set and that is the folder: start from its R
    PS5, listed in `untinted_apps`; the wash is softened with `ambient_strength` 45. Pictures cross-fade (`wallpaper_crossfade`). A skip button (`next_wallpaper_button`)
    sits before Settings. These fork-only switches, plus lighter top-bar glass in `pill_bg.xml`, put the APK
    ~1.2 KB over upstream's size gate. Settings is icon-only, Wi-Fi keeps its name) into
-   `~/Documents/cleanyourtv-work/tv-theme`; push that folder with `tools/theme.sh`. `index.html` there shows them all.
+   `~/Documents/cleanyourtv-work/tv-theme.nosync`; push that folder with `tools/theme.sh`. `index.html` there shows them all.
 4. Every reinstall of the launcher: `INPUT_KEY_SERVICE=1 HOME_KEY_SERVICE=1` with the JDK/SDK paths from the
-   example README, then `tools/theme.sh ~/Documents/cleanyourtv-work/tv-theme`.
+   example README, then `tools/theme.sh ~/Documents/cleanyourtv-work/tv-theme.nosync`.
 5. When done, ask the owner to switch USB debugging off, revoke the authorisations and reboot, then
    `tools/venv/bin/python tools/adb-closed.py <tv ip>` must say "Connection refused".
 
