@@ -33,6 +33,8 @@ import java.util.concurrent.Executors;
 final class WallpaperPlayer {
     private final FrameLayout root;
     private final ImageView image;
+    /** wallpaper_crossfade: the outgoing picture, under the incoming one while it fades in; null when off. */
+    private final ImageView previous;
     private final int backgroundColor;
     private final List<File> files;
     private final long interval;
@@ -89,11 +91,18 @@ final class WallpaperPlayer {
         image = new ImageView(context);
         image.setScaleType(ImageView.ScaleType.CENTER_CROP);
         image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        previous = config.wallpaperCrossfade && config.animations && !config.reducedMotion ? new ImageView(context) : null;
+        if (previous != null) {
+            previous.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            previous.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
         names = config.wallpaperCaptions && config.wallpaperEnabled && !files.isEmpty()
                 ? WallpaperCaptions.read(files.get(0).getParentFile()) : Collections.emptyMap();
         caption = names.isEmpty() ? null : makeCaption(context, root);
         if (config.wallpaperEnabled && !files.isEmpty()) {
             root.addView(image, 0, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            if (previous != null) root.addView(previous, 0, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             showFirst();
         }
@@ -141,6 +150,9 @@ final class WallpaperPlayer {
     /** Drops the wallpaper texture when Home is hidden and Android asks the process to free memory. */
     void releaseForMemoryPressure() {
         if (current == null) return;
+        image.animate().cancel();
+        image.setAlpha(1f);
+        if (previous != null) previous.setImageDrawable(null);
         image.setImageDrawable(null);
         // The renderer may still have a queued frame that references this hardware bitmap. Drop our references and
         // let Android reclaim its native buffer after rendering releases it instead of recycling it mid-frame.
@@ -206,7 +218,8 @@ final class WallpaperPlayer {
                     update();
                     return;
                 }
-                show(bitmap);
+                if (previous != null && current != null) crossfade(bitmap);
+                else show(bitmap);
                 displayed = next.getName();
                 showCaption(true);
                 if (!displayed.equals(previous) || changed == 0) {
@@ -287,6 +300,20 @@ final class WallpaperPlayer {
         root.setBackground(null);
         image.setImageBitmap(bitmap);
         if (old != null && old != bitmap) image.postDelayed(old::recycle, 500);
+    }
+
+    /** wallpaper_crossfade: the old picture stays underneath while the new one fades in over it, then goes. */
+    private void crossfade(Bitmap bitmap) {
+        Bitmap old = current;
+        current = bitmap;
+        image.animate().cancel();
+        previous.setImageBitmap(old);
+        image.setAlpha(0f);
+        image.setImageBitmap(bitmap);
+        image.animate().alpha(1f).setDuration(1200).withEndAction(() -> {
+            previous.setImageDrawable(null);
+            if (old != null && old != current) image.postDelayed(old::recycle, 500);
+        }).start();
     }
 
     private Bitmap decode(File file) {

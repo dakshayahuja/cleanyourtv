@@ -56,7 +56,7 @@ launcher" in this fork, that is the set and that is the folder: start from its R
 2. `TV_HOST=<tv ip:port> tools/venv/bin/python tools/tv.py --probe`
 3. Theme: `python3 -I examples/tcl-55q6c-google-tv/build-theme.py` assembles `config.json` plus the 23 pictures
    of ridgelines, nature-calm and twilight (shuffled every 15 min; each app tints the photo with its colour, except
-   PS5, listed in `untinted_apps`; the wash is softened with `ambient_strength` 45. A skip button (`next_wallpaper_button`)
+   PS5, listed in `untinted_apps`; the wash is softened with `ambient_strength` 45. Pictures cross-fade (`wallpaper_crossfade`). A skip button (`next_wallpaper_button`)
    sits before Settings. These fork-only switches, plus lighter top-bar glass in `pill_bg.xml`, put the APK
    ~1.2 KB over upstream's size gate. Settings is icon-only, Wi-Fi keeps its name) into
    `~/Documents/cleanyourtv-work/tv-theme`; push that folder with `tools/theme.sh`. `index.html` there shows them all.

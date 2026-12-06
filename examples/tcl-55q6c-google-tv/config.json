@@ -83,5 +83,6 @@
   "next_wallpaper_button": true,
   "next_wallpaper_keycodes": [
     4020
-  ]
+  ],
+  "wallpaper_crossfade": true
 }
