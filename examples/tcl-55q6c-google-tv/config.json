@@ -65,5 +65,6 @@
   "ambient_glow": false,
   "glass_style": "rim",
   "focus_overshoot": false,
-  "advanced_effects": true
+  "advanced_effects": true,
+  "game_day": "io.github.sumyabazar1.weather"
 }

@@ -23,7 +23,9 @@ launcher" in this fork, that is the set and that is the folder: start from its R
   dock PS5 · YouTube · Spotify · Netflix · Hotstar · Twitch · Prime, 7 columns, other apps hidden behind the
   top-bar library button, cinematic home, greeting "Dakshay", `compact_inputs`, `wrap_dock`, `app_glow`, no stats line, and the Onyx theme's look (dark #0E0F12 base, no dock band, rim focus) with the greeting and `app_glow` kept on.
 - **Add-ons (3.6 preview):** Weather (`io.github.sumyabazar1.weather`, from `addons/weather/`), shown as a card
-  in the row under the dock; city Hyderabad, Telangana (set in the app).
+  in the row under the dock; city Hyderabad, Telangana (set in the app). With `game_day` set to the
+  Weather package, its reading shows under the clock ("HYDERABAD · AQI 143" / "29° Partly cloudy"),
+  through the fork's `headline` column for game_day rows.
 - **Launcher version:** 2.5 is installed (branch `main`). 3.6 is prepared on branch `upgrade-3.6`; the 2.5 APK
   was signed with a debug key that is lost, so 3.6 cannot update it in place: it needs 2.5 removed first.
   A side-by-side preview is built with `-PlauncherApplicationId=com.gathin.tvhome.preview`; uninstall it
