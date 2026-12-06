@@ -51,6 +51,7 @@ final class WallpaperPlayer {
     private boolean active;
     private boolean closed;
     private boolean loading;
+    private boolean skip;
     private String displayed = "";
     /** wallpaper_captions: the shown picture's name from wallpapers/captions.txt; null when off or there are none. */
     private final TextView caption;
@@ -165,14 +166,27 @@ final class WallpaperPlayer {
         decoder.shutdownNow();
     }
 
+    /** True when there is another picture to skip to (next_wallpaper_button). */
+    boolean canSkip() {
+        return files.size() > 1;
+    }
+
+    /** next_wallpaper_button: the next picture now, and the rotation's interval starts again from it. */
+    void next() {
+        skip = true;
+        update();
+    }
+
     void update() {
         if (!active || closed || loading || files.isEmpty()) return;
+        boolean force = skip;
+        skip = false;
         String previous = preferences.getString("image", "");
         // A picture outside the time of day's group (the group changed) is replaced at once, not after the interval.
         List<File> playable = playable();
         File selected = WallpaperRotation.find(playable, previous);
         long changed = preferences.getLong("changed", 0);
-        if (selected == null || WallpaperRotation.due(changed, System.currentTimeMillis(), interval)) {
+        if (selected == null || force || WallpaperRotation.due(changed, System.currentTimeMillis(), interval)) {
             selected = WallpaperRotation.pick(playable, previous, order, random);
         }
         if (selected == null || selected.getName().equals(displayed)) return;

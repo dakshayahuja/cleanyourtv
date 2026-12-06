@@ -365,6 +365,10 @@
     <bool name="wifi_status_warnings">false</bool>
     <!-- The app library as a round button in the top bar, beside Settings (app_library must be on too). -->
     <bool name="library_button">false</bool>
+    <!-- A round button in the top bar, before Settings, that shows the next picture of a rotating wallpaper
+         collection at once (in the collection's order, shuffled or not). Shown only with two or more pictures.
+         Can also be set with "next_wallpaper_button": true in a theme's config.json. -->
+    <bool name="next_wallpaper_button">false</bool>
     <!-- The App library pill after the last Home row. false hides it while library_button is on, so the top-bar
          button stays the way in, and Down from the last row stays put as with app_library off. Can also be set
          with "show_library_pill": false in a theme's config.json. -->
