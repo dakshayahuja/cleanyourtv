@@ -105,6 +105,7 @@ public final class WeatherActivity extends Activity {
         int requestedDays = forecastDays;
         double lat = Double.longBitsToDouble(place.getLong("lat", 0));
         double lon = Double.longBitsToDouble(place.getLong("lon", 0));
+        String homeKey = HomeLineProvider.key(place);
         io.execute(() -> {
             Forecast.Report report;
             try {
@@ -112,6 +113,8 @@ public final class WeatherActivity extends Activity {
             } catch (Exception e) {
                 report = null;
             }
+            // The same reading feeds the line under Clean Your TV's clock (HomeLineProvider).
+            if (report != null) HomeLineProvider.save(getApplicationContext(), homeKey, report);
             Forecast.Report result = report;
             main.post(() -> {
                 if (isDestroyed() || !resumed || request != requestId) return;

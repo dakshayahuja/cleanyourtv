@@ -18,6 +18,22 @@ sky-blue glow; on any other Android TV home it is an ordinary app.
 - It reads Open-Meteo only while the page is on screen, every 30 minutes, or 5 minutes after a failure.
 - Degrees Celsius by default (Fahrenheit is an option below); English or French words, with the TV's language; day names follow the TV's language.
 
+## On Clean Your TV's Home, under the clock
+
+Name this package in the theme's `game_day` key and Home shows the weather as one line under the clock:
+the city and the air quality on the small line ("HYDERABAD · AQI 143", with a bar in the air-quality colour),
+"29° Partly cloudy" on the big one. It uses the launcher's game_day contract with its optional `headline`
+column ([`docs/modules.md`](../../docs/modules.md)).
+
+```json
+"game_day": "io.github.sumyabazar1.weather"
+```
+
+Home asks for the line when it comes back on screen; a reading older than 30 minutes starts one fetch in the
+background, and Home updates when it lands. Opening the weather page refreshes it too. A reading older than
+three hours is not shown. The line's provider is exported without a permission, so it holds only what Home
+shows: the city name, the temperature, the sky and the AQI.
+
 ## Options
 
 Open **Weather settings** beside **Change city** at the bottom of the page. Use Up/Down and OK to change

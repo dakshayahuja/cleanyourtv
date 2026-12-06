@@ -15,6 +15,14 @@
         android:supportsRtl="false"
         android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
 
+        <!-- Clean Your TV game_day contract (docs/modules.md): the weather as one line under Home's clock, once the
+             owner names this package in the theme's game_day key. Read only; it holds only what Home shows. -->
+        <meta-data android:name="com.gathin.tvhome.games" android:value="io.github.sumyabazar1.weather.home" />
+        <provider
+            android:name=".HomeLineProvider"
+            android:authorities="io.github.sumyabazar1.weather.home"
+            android:exported="true" />
+
         <activity
             android:name=".WeatherActivity"
             android:exported="true"
