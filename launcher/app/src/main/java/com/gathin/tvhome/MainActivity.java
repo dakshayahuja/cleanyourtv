@@ -310,6 +310,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private Set<String> hiddenApps = Collections.emptySet();
     /** library_excluded_apps: packages the App library catalogue never offers. */
     private Set<String> libraryExcludedApps = Collections.emptySet();
+    /** untinted_apps: focusing one of these leaves the wallpaper without artwork or glow. */
+    private Set<String> untintedApps = Collections.emptySet();
     private List<Cards.Card> cards = Collections.emptyList();
     /** The grid has been laid out and focused since the last resume; the card prompt waits for this. */
     private boolean tilesReady;
@@ -615,6 +617,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         moduleCards = cfg.moduleCards;
         hiddenApps = new HashSet<>(cfg.hiddenApps);
         libraryExcludedApps = new HashSet<>(cfg.libraryExcludedApps);
+        untintedApps = new HashSet<>(cfg.untintedApps);
 
         grid = findViewById(R.id.grid);
         rtlAppGrid = getResources().getBoolean(R.bool.rtl_app_grid);
@@ -1942,7 +1945,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         int color = adapter.ambientColorAt(position);
         float y = dockTopInRoot - 14 * density - 26 * density - hero.getHeight();
         boolean changed = !label.contentEquals(heroName.getText());
-        if (cinematic && heroArtAlpha > 0f) showHeroArt(position);
+        // untinted_apps: this app shows the wallpaper as it is; the next app brings artwork and glow back.
+        boolean plain = !untintedApps.isEmpty() && untintedApps.contains(adapter.packageAt(position));
+        boolean ambientGlow = this.ambientGlow && !plain;
+        if (plain) {
+            heroArt.animate().cancel();
+            heroArt.animate().alpha(0f).setDuration(animations ? 300 : 0).start();
+            heroArtKey = null;
+            stopAmbientAnimation();
+            ambient.animate().cancel();
+            ambient.animate().alpha(0f).setDuration(animations ? 300 : 0).start();
+        } else if (cinematic && heroArtAlpha > 0f) showHeroArt(position);
 
         if (!animations || reducedMotion) {
             // Snap the shelf instead of sliding and fading it: each of those frames repaints the

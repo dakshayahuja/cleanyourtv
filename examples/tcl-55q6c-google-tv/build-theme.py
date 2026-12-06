@@ -15,8 +15,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 THEMES = HERE.parents[1] / "themes"
-# Every picture set from the 3.6 gallery the owner chose: drawn (CC0), NASA (public domain), Wikimedia (CC BY/BY-SA).
-SOURCES = ["ridgelines", "stockholm", "nature-calm", "aerial", "twilight"]
+# The picture sets the owner kept from the 3.6 gallery: Ridgelines, Nature (calm) and Twilight.
+SOURCES = ["ridgelines", "nature-calm", "twilight"]
 PICTURE = {".jpg", ".jpeg", ".png", ".webp"}
 
 

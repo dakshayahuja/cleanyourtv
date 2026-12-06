@@ -54,8 +54,9 @@ launcher" in this fork, that is the set and that is the folder: start from its R
 
 1. Ask the owner to switch **USB debugging** on (Settings → System → Developer options) and accept the prompt.
 2. `TV_HOST=<tv ip:port> tools/venv/bin/python tools/tv.py --probe`
-3. Theme: `python3 -I examples/tcl-55q6c-google-tv/build-theme.py` assembles `config.json` plus the 41 pictures
-   of ridgelines, stockholm, nature-calm, aerial and twilight (shuffled every 15 min, no app tint on the photo) into
+3. Theme: `python3 -I examples/tcl-55q6c-google-tv/build-theme.py` assembles `config.json` plus the 23 pictures
+   of ridgelines, nature-calm and twilight (shuffled every 15 min; each app tints the photo with its colour, except
+   PS5, listed in `untinted_apps`, a fork-only launcher switch that puts the APK ~141 B over upstream's size gate) into
    `~/Documents/cleanyourtv-work/tv-theme`; push that folder with `tools/theme.sh`. `index.html` there shows them all.
 4. Every reinstall of the launcher: `INPUT_KEY_SERVICE=1 HOME_KEY_SERVICE=1` with the JDK/SDK paths from the
    example README, then `tools/theme.sh ~/Documents/cleanyourtv-work/tv-theme`.

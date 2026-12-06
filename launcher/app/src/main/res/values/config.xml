@@ -466,6 +466,11 @@
     <string-array name="library_excluded_apps" translatable="false">
     </string-array>
 
+    <!-- Dock apps whose focus leaves the wallpaper as it is: the cinematic artwork and the ambient glow fade out
+         while one of them is focused, and come back for every other app. Empty (off) by default. -->
+    <string-array name="untinted_apps" translatable="false">
+    </string-array>
+
     <!-- Module cards: an app that declares a card (docs/specs/card.md) can stand in for its tile with its own
          label, caption and glow colour, once you answer Show on the prompt. false: never look for cards or ask. -->
     <bool name="module_cards">true</bool>
