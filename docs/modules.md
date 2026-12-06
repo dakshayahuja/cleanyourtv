@@ -143,10 +143,11 @@ the `game_day` key (`config.xml` or a theme); there is no card prompt for it.
    | `colour` | integer | ARGB of the short bar. |
    | `calendar` | text | Where the row came from; not shown. |
    | `turn_seconds` | integer | Seconds per turn, 10 to 120; anything else means 30. Read from the first row. |
+   | `headline` | text | Optional. Shown as is in the big line instead of the countdown or "Live now", for a reading rather than a game ("29° Partly cloudy"). Launchers before it ignore the column. |
 
    An empty cursor hides the panel. Keep it to what Home shows anyway: the provider is exported without a
    permission, so it must hold no links, accounts or other private data.
 3. Call `notifyChange` on that URI when the rows change. The launcher queries when Home comes back, when Home is
    pressed on Home, right after a row ends, and on each change, and watches only while Home is on screen.
 
-The [Game Day](../addons/README.md) add-on implements this from calendar links the person adds.
+The [Game Day](../addons/README.md) add-on implements this from calendar links the person adds. The [Weather](../addons/weather/) add-on uses it with `headline` for the city's weather and air quality.

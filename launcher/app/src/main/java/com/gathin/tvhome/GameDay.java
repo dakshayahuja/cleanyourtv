@@ -27,7 +27,7 @@ import java.util.concurrent.RejectedExecutionException;
 final class GameDay {
     static final String META = "com.gathin.tvhome.games";
     static final int TURN_DEFAULT = 30;
-    private static final String[] COLUMNS = {"top_line", "word", "start_ms", "end_ms", "colour", "calendar", "turn_seconds"};
+    private static final String[] COLUMNS = {"top_line", "word", "start_ms", "end_ms", "colour", "calendar", "turn_seconds", "headline"};
 
     private final Context ctx;
     private final Uri uri;
@@ -103,9 +103,11 @@ final class GameDay {
             io.execute(() -> {
                 List<Object[]> rows = new ArrayList<>();
                 try (Cursor c = ctx.getContentResolver().query(uri, COLUMNS, null, null, null)) {
+                    // headline is optional: an add-on that predates it answers without the column.
+                    int headline = c == null ? -1 : c.getColumnIndex("headline");
                     while (c != null && c.moveToNext()) {
                         rows.add(new Object[] {c.getString(0), c.getString(1), c.getLong(2), c.getLong(3), c.getInt(4),
-                                c.getString(5), c.getInt(6)});
+                                c.getString(5), c.getInt(6), headline < 0 ? null : c.getString(headline)});
                     }
                 } catch (RuntimeException gone) {
                     // Uninstalled or crashed mid-query: keep what is on screen.
@@ -142,7 +144,8 @@ final class GameDay {
             if (start < 0 || end <= start) continue;
             String word = r[1] instanceof String ? (String) r[1] : "";
             int colour = r[4] instanceof Number ? ((Number) r[4]).intValue() : 0xFFFFFFFF;
-            out.add(new Turn((String) r[0], word, start, end, colour));
+            String headline = r.length > 7 && r[7] instanceof String ? ((String) r[7]).trim() : "";
+            out.add(new Turn((String) r[0], word, start, end, colour, headline));
         }
         return out;
     }
@@ -165,18 +168,25 @@ final class GameDay {
         /** ARGB, for the short bar. */
         final int colour;
         final boolean f1;
+        /** Shown as is in the big line instead of the countdown or "Live now" (a weather reading); empty for a game. */
+        final String headline;
 
         Turn(String topLine, String word, long startMs, long endMs, int colour) {
-            this(topLine, word, startMs, endMs, colour, false);
+            this(topLine, word, startMs, endMs, colour, "");
         }
 
-        private Turn(String topLine, String word, long startMs, long endMs, int colour, boolean f1) {
+        Turn(String topLine, String word, long startMs, long endMs, int colour, String headline) {
+            this(topLine, word, startMs, endMs, colour, false, headline);
+        }
+
+        private Turn(String topLine, String word, long startMs, long endMs, int colour, boolean f1, String headline) {
             this.topLine = topLine;
             this.word = word;
             this.startMs = startMs;
             this.endMs = endMs;
             this.colour = colour;
             this.f1 = f1;
+            this.headline = headline == null ? "" : headline;
         }
     }
 
@@ -191,7 +201,7 @@ final class GameDay {
         }
         if (f1 != null) {
             long key = f1.live == null && f1.next != null ? f1.next.start.toEpochMilli() : nowMs;
-            out.add(new Turn("", "", key, Long.MAX_VALUE, 0, true));
+            out.add(new Turn("", "", key, Long.MAX_VALUE, 0, true, ""));
         }
         Collections.sort(out, Comparator.comparingLong(t -> t.startMs));
         return out;

@@ -110,6 +110,17 @@ public class GameDayTest {
         assertEquals(45, GameDay.turnSeconds(rows));
     }
 
+    @Test public void headlineIsReadWhenTheAddOnSendsIt() {
+        List<GameDay.Turn> t = GameDay.fromRows(Arrays.asList(
+                new Object[] {"HYDERABAD · AQI 143", "", 1000L, 5000L, 0xFFFB8C00, "weather", 30, " 29° Partly cloudy "},
+                new Object[] {"No headline column", "Kickoff", 1000L, 5000L, 0, "x", 30},
+                new Object[] {"Null headline", "Kickoff", 1000L, 5000L, 0, "x", 30, null}));
+        assertEquals(3, t.size());
+        assertEquals("29° Partly cloudy", t.get(0).headline);
+        assertEquals("", t.get(1).headline);
+        assertEquals("", t.get(2).headline);
+    }
+
     @Test public void turnSecondsOutOfRangeBecomesThirty() {
         assertEquals(30, GameDay.turnSeconds(Collections.singletonList(new Object[] {"a", "b", 1L, 2L, 0, "c", 500})));
         assertEquals(30, GameDay.turnSeconds(Collections.singletonList(new Object[] {"a", "b", 1L, 2L, 0, "c", 3})));
