@@ -58,7 +58,7 @@
   "wrap_dock": true,
   "app_glow": true,
   "background_color": "#0E0F12",
-  "wallpaper": false,
+  "wallpaper": true,
   "sky_intensity": 0,
   "show_greeting": true,
   "dock_title": false,
@@ -67,5 +67,11 @@
   "glass_style": "rim",
   "focus_overshoot": false,
   "advanced_effects": true,
-  "game_day": "io.github.sumyabazar1.weather"
+  "game_day": "io.github.sumyabazar1.weather",
+  "wallpaper_order": "shuffle",
+  "wallpaper_rotation_minutes": 15,
+  "wallpaper_captions": true,
+  "wallpaper_dim": 15,
+  "cinematic_art": 0,
+  "cinematic_scrim": 50
 }

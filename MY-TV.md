@@ -54,9 +54,12 @@ launcher" in this fork, that is the set and that is the folder: start from its R
 
 1. Ask the owner to switch **USB debugging** on (Settings → System → Developer options) and accept the prompt.
 2. `TV_HOST=<tv ip:port> tools/venv/bin/python tools/tv.py --probe`
-3. Every reinstall of the launcher: `INPUT_KEY_SERVICE=1 HOME_KEY_SERVICE=1` with the JDK/SDK paths from the
-   example README, then `tools/theme.sh examples/tcl-55q6c-google-tv`.
-4. When done, ask the owner to switch USB debugging off, revoke the authorisations and reboot, then
+3. Theme: `python3 -I examples/tcl-55q6c-google-tv/build-theme.py` assembles `config.json` plus the 41 pictures
+   of ridgelines, stockholm, nature-calm, aerial and twilight (shuffled every 15 min, no app tint on the photo) into
+   `~/Documents/cleanyourtv-work/tv-theme`; push that folder with `tools/theme.sh`. `index.html` there shows them all.
+4. Every reinstall of the launcher: `INPUT_KEY_SERVICE=1 HOME_KEY_SERVICE=1` with the JDK/SDK paths from the
+   example README, then `tools/theme.sh ~/Documents/cleanyourtv-work/tv-theme`.
+5. When done, ask the owner to switch USB debugging off, revoke the authorisations and reboot, then
    `tools/venv/bin/python tools/adb-closed.py <tv ip>` must say "Connection refused".
 
 The owner's rules: show exact package names and get approval before disabling anything, `pm disable-user` only
