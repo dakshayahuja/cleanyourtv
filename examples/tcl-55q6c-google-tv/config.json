@@ -54,5 +54,6 @@
   "show_stats": true,
   "cinematic_home": true,
   "greeting_name": "Dakshay",
-  "wrap_dock": true
+  "wrap_dock": true,
+  "app_glow": true
 }
