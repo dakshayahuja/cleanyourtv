@@ -6,8 +6,8 @@
     "com.spotify.tv.android",
     "com.netflix.ninja",
     "in.startv.hotstar",
-    "tv.twitch.android.app",
-    "com.amazon.amazonvideo.livingroom"
+    "com.amazon.amazonvideo.livingroom",
+    "tv.twitch.android.app"
   ],
   "fill_dock": false,
   "hidden_apps": [
