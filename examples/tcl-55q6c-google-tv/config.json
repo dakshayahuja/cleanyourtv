@@ -28,6 +28,7 @@
     "com.tcl.suspension",
     "com.tcl.tv",
     "com.tcl.ui_mediaCenter",
+    "io.github.sumyabazar1.weather",
     "tv.airtel.xstream.tvapp"
   ],
   "app_library": true,
