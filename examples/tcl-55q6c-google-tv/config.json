@@ -80,5 +80,8 @@
   "icon_only_buttons": true,
   "wifi_label_width": 300,
   "ambient_strength": 45,
-  "next_wallpaper_button": true
+  "next_wallpaper_button": true,
+  "next_wallpaper_keycodes": [
+    4020
+  ]
 }

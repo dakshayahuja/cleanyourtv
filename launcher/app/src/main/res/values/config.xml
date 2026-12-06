@@ -186,6 +186,11 @@
          after a HOME_KEY_SERVICE=1 rebuild. Leave empty to omit. -->
     <integer-array name="settings_key_keycodes">
     </integer-array>
+    <!-- Remote buttons that show the next picture of a rotating wallpaper collection while Home is on screen, as
+         next_wallpaper_button does (TCL Google TV Channel button: 4020). Only keys that reach Home's window work.
+         Can also be set with "next_wallpaper_keycodes": [4020] in a theme's config.json. Empty (off) by default. -->
+    <integer-array name="next_wallpaper_keycodes">
+    </integer-array>
     <!-- What those Settings buttons open: false, the TV's Settings; true, a small glass panel at the top right
          with TV settings, Display, Network, Apps (re-enable an app) and Launcher settings, over whatever is on screen.
          Both keys can also be set from a theme's config.json ("settings_key_keycodes": [83]). -->

@@ -492,6 +492,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         festive = festival.active(LocalDate.now());
         liveTvPkg = cfg.liveTvPackage;
         homeIgnoreChannelKeys = cfg.homeIgnoreChannelKeys;
+        nextWallpaperKeys = cfg.nextWallpaperKeycodes;
         idleClockMs = cfg.homeIdleClockMinutes * MINUTE_MS;
         backOpensClock = cfg.backOpensClock;
         bootToLiveTv = cfg.bootToLiveTv;
@@ -1464,6 +1465,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // A real key, not onUserInteraction: that also runs when the firmware starts Live TV over Home at power-on.
         if (event.getAction() == KeyEvent.ACTION_DOWN) HomeKeyService.keyOnHome();
         if (homeIgnoreChannelKeys && RemoteKeys.isChannelKey(event.getKeyCode())) return true;
+        // next_wallpaper_keycodes: the next picture on the press's release, once however long it is held.
+        for (int code : nextWallpaperKeys) {
+            if (code != event.getKeyCode()) continue;
+            if (resumed && event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) wallpaperPlayer.next();
+            return true;
+        }
         // Vendor keys (TCL Netflix button, 4062) never reach the key services, only the focused window, so their
         // "hold:" entries run here too or nowhere. Only while resumed: onPause releases Home's holds, and a DOWN
         // taken after that would arm one nothing releases.
@@ -3106,6 +3113,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** The app library button in the top bar (library_button). */
     private View btnLibraryTop;
     private View btnNextWallpaper;
+    /** next_wallpaper_keycodes. */
+    private int[] nextWallpaperKeys = new int[0];
     /** The open library came from that button: closing it returns there instead of scrolling to the grid's end. */
     private boolean libraryFromTopBar;
     /** The open library came from the VPN pill (vpn_pill, no VPN app): closing it returns there while the pill still shows. */

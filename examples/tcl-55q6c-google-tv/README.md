@@ -74,7 +74,7 @@ keycode. Found with `logcat -d -v time | grep TIDD` after pressing the real butt
 | Netflix | 4062 | does nothing | `app_keys` → Netflix |
 | Prime Video | 4099 | does nothing | `app_keys` → Prime Video |
 | (app button) | 4166 | does nothing | unmapped |
-| TCL Channel | 4020 | tries to open the disabled `com.tcl.waterfall.overseas` | unmapped |
+| TCL Channel | 4020 | tries to open the disabled `com.tcl.waterfall.overseas` | `next_wallpaper_keycodes` → next wallpaper (Home only) |
 | (app button) | 4159 | does nothing | unmapped |
 | Red / Green / Yellow / Blue | 183 / 184 / 185 / 186 | | YouTube / Spotify / Hotstar / PS5 |
 

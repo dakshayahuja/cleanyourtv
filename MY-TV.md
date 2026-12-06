@@ -32,7 +32,7 @@ launcher" in this fork, that is the set and that is the folder: start from its R
   before installing the real 3.6, since it also answers the Home intent.
 - **PS5 tile:** `tv.cleanyourtv.ps5`, source in `examples/tcl-55q6c-google-tv/ps5-shortcut/`.
 - **Remote:** YouTube 190, Netflix 4062, Prime 4099, Red 183 → YouTube, Green 184 → Spotify, Yellow 185 →
-  Hotstar, Blue 186 → PS5. Needs `appops set com.gathin.tvhome AUTO_START allow; appops write-settings`, or the key
+  Hotstar, Blue 186 → PS5, Channel 4020 → next wallpaper (on Home). Needs `appops set com.gathin.tvhome AUTO_START allow; appops write-settings`, or the key
   services never bind.
 - **Kept on purpose:** all streaming apps, Play Store / Services, Chromecast (`mediashell`), voice (`katniss`),
   AirPlay, Miracast, Game Bar / Game Master (`com.tcl.gamebar`), every `com.tcl.tv*`, `com.mediatek.*`, `com.dolby.*`.

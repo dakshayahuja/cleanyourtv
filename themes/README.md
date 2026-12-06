@@ -125,6 +125,7 @@ A new key needs one there in the same pull request.
 | `wifi_label_width` | 0 to 300 | With `icon_only_buttons`, keep the network name on the Wi-Fi pill up to this width in dp, cut with an ellipsis; 0 leaves only the icon |
 | `library_button` | bool | The app library as a round button in the top bar, beside Settings; needs `app_library`. Closing the library returns to it |
 | `next_wallpaper_button` | bool | A round button in the top bar, before Settings, that shows the next picture of a rotating wallpaper collection at once, in `wallpaper_order`; the interval starts again from it. Shown only with two or more pictures (`false` by default) |
+| `next_wallpaper_keycodes` | list of keycodes | Remote buttons that show the next wallpaper picture while Home is on screen, as `next_wallpaper_button` does (TCL Google TV Channel button: `[4020]`). Only keys that reach Home's window work; empty (off) by default |
 | `show_library_pill` | bool | The App library pill after the last Home row (`true` by default); `false` hides it while `library_button` is on, so the top-bar button stays the way in and Down from the last row stays put, as with `app_library` off |
 | `always_show_names` | bool | Names under every tile, dimmed until focused, the dock included (its band grows to hold them); `false` by default shows only the focused tile's name |
 | `wallpaper_true_color` | bool | Decode wallpapers in 32-bit colour (8 MB at 1080p) instead of RGB_565 (4 MB), which bands dark gradients such as a night sky; for TVs with 2 GB or more (`false` by default) |
