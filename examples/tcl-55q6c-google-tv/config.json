@@ -72,9 +72,12 @@
   "wallpaper_rotation_minutes": 15,
   "wallpaper_captions": true,
   "wallpaper_dim": 15,
-  "cinematic_art": 40,
+  "cinematic_art": 0,
   "cinematic_scrim": 50,
   "untinted_apps": [
     "tv.cleanyourtv.ps5"
-  ]
+  ],
+  "icon_only_buttons": true,
+  "wifi_label_width": 300,
+  "ambient_strength": 45
 }

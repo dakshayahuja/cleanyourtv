@@ -312,6 +312,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private Set<String> libraryExcludedApps = Collections.emptySet();
     /** untinted_apps: focusing one of these leaves the wallpaper without artwork or glow. */
     private Set<String> untintedApps = Collections.emptySet();
+    /** ambient_strength: the glow bitmap's alpha, in percent. */
+    private int ambientStrength = 100;
     private List<Cards.Card> cards = Collections.emptyList();
     /** The grid has been laid out and focused since the last resume; the card prompt waits for this. */
     private boolean tilesReady;
@@ -542,6 +544,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         heroDotsShown = cfg.cinematicDots;
         cinematicWhiteFocus = cfg.cinematicWhiteFocus;
         heroArtAlpha = cfg.cinematicArt / 100f;
+        ambientStrength = cfg.ambientStrength;
         if (cinematic) setUpCinematicShelf(cfg.cinematicScrim);
         // dock_title false: the name above the dock (and the cinematic lines under it) never shows; the glow
         // still follows the dock.
@@ -2200,6 +2203,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             glow.setGravity(Gravity.FILL);
             ambient.setBackground(glow);
         }
+        glow.setAlpha(ambientStrength * 255 / 100);
         // The default tint mode, SRC_IN, keeps the mask's alpha and takes the colour from the tint.
         glow.setTint(0xFF000000 | color);
     }
