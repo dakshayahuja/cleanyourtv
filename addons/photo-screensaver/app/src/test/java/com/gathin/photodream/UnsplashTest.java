@@ -9,6 +9,8 @@ import org.junit.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 public class UnsplashTest {
     private static final String KEY = "abcdefghijklmnopqrstuvwxyz_-0123456789";
@@ -16,8 +18,32 @@ public class UnsplashTest {
     @Test public void setupIsAKeyThenSearches() {
         Unsplash.Setup setup = Unsplash.parse(KEY + "\r\n\nmountains\n night sky \n");
         assertEquals(KEY, setup.key);
-        assertEquals(Arrays.asList("mountains", "night sky"), setup.topics);
-        assertEquals(1, Unsplash.parse(KEY).topics.size());
+        assertEquals(Arrays.asList("mountains", "night sky"), setup.searches(Collections.emptyMap()));
+        assertEquals(1, Unsplash.parse(KEY).searches(Collections.emptyMap()).size());
+    }
+
+    @Test public void aCategoryHasANameAndMayStartOff() {
+        Unsplash.Topic topic = Unsplash.Topic.parse("- Night sky : milky way stars");
+        assertEquals("Night sky", topic.name);
+        assertEquals("milky way stars", topic.search);
+        assertFalse(topic.usual);
+        assertEquals("lakes", Unsplash.Topic.parse("lakes").name);
+        assertNull(Unsplash.Topic.parse("-"));
+        assertNull(Unsplash.Topic.parse("Name:"));
+    }
+
+    @Test public void theSettingsChooseAmongTheCategories() {
+        Unsplash.Setup setup = Unsplash.parse(KEY + "\nmountains\n-Animals: wild animals\nlakes\n");
+        assertEquals(Arrays.asList("mountains", "lakes"), setup.searches(Collections.emptyMap()));
+        Map<String, Object> options = new HashMap<>();
+        options.put("topic:mountains", false);
+        options.put("topic:wild animals", true);
+        assertEquals(Arrays.asList("wild animals", "lakes"), setup.searches(options));
+        // All off: the usual ones, not nothing.
+        options.put("topic:wild animals", false);
+        options.put("topic:lakes", false);
+        assertEquals(Arrays.asList("mountains", "lakes"), setup.searches(options));
+        assertEquals(Collections.singletonList("cars"), Unsplash.parse(KEY + "\n-cars").searches(options));
     }
 
     @Test public void withoutAKeyItIsOff() {
@@ -51,6 +77,8 @@ public class UnsplashTest {
     @Test public void credits() {
         assertEquals("Photo by Ann on Unsplash", Unsplash.credit("", "Ann"));
         assertEquals("Oslo · Photo by Ann on Unsplash", Unsplash.credit("Oslo", "Ann"));
+        assertEquals("Peru · Photo by Ann on Unsplash", Unsplash.credit("Peru, Peru", "Ann"));
+        assertEquals("Oslo, Norway · Photo by Ann on Unsplash", Unsplash.credit("Oslo, Norway", "Ann"));
         assertEquals("Sewu Waterfall · Photo by Ann on Unsplash",
                 Unsplash.credit("Sewu Waterfall, Jalan Raya Dampit, Sidomulyo, Lumajang Regency", "Ann"));
     }

@@ -99,6 +99,13 @@ final class Slides {
     private Runnable onShown;
 
     private final Runnable advance = this::showNext;
+    /** From asking for a picture until it has faded in: a press meanwhile waits, or two fades would overlap. */
+    private boolean busy;
+    private boolean pressed;
+    private final Runnable settled = () -> {
+        busy = false;
+        if (pressed) next();
+    };
 
     Slides(Context context, FrameLayout stage, TextView caption, TextView credit, View empty) {
         this.context = context;
@@ -190,6 +197,8 @@ final class Slides {
         images = listAll();
         empty.setVisibility(View.GONE);
         if (first) showNext();
+        // After the categories changed, or when the network is back: not another half minute of an old one.
+        else if (live != null && live.overdue()) next();
     }
 
     /** Fades the credit out and, for a web picture, back in with that picture's credit. */
@@ -235,6 +244,7 @@ final class Slides {
 
     void stop() {
         running = false;
+        busy = pressed = false;
         handler.removeCallbacksAndMessages(null);
         if (decoder != null) decoder.shutdownNow();
         decoder = null;
@@ -269,9 +279,20 @@ final class Slides {
         return file;
     }
 
+    /** A button: the next picture now, or right after the one coming in. Several presses then count as one. */
+    void next() {
+        if (!running) return;
+        pressed = busy;
+        if (busy) return;
+        handler.removeCallbacks(advance);
+        showNext();
+    }
+
     /** Decodes the next picture off the main thread, then fades it in over the current one. */
     private void showNext() {
         if (!running || images.isEmpty() || decoder == null) return;
+        busy = true;
+        handler.removeCallbacks(settled);
         decoder.execute(() -> {
             Bitmap bitmap = null;
             File clip = null;
@@ -298,6 +319,7 @@ final class Slides {
                     if (shown != null) shown.recycle();
                     return;
                 }
+                handler.postDelayed(settled, FADE_MS + 200);
                 if (playing != null) {
                     showCaption("");
                     showCredit("");

@@ -4,6 +4,7 @@ import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
@@ -11,6 +12,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import java.io.File;
@@ -36,9 +38,13 @@ final class Scene {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Random random = new Random();
     private final SkyView sky;
+    private final FrameLayout stage;
+    private final TextView credit;
     private final View bottomLine;
     private final View bottomFade;
     private final TextView weather;
+    /** The weather in words with the town, above the temperature; only the clock styles have it. */
+    private final TextView conditions;
     private final Slides slides;
     private final Prints prints;
     private ExecutorService network;
@@ -69,25 +75,29 @@ final class Scene {
         } else {
             sky = null;
         }
-        FrameLayout stage = new FrameLayout(context);
+        stage = new FrameLayout(context);
         root.addView(stage, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         View overlay = LayoutInflater.from(context).inflate(R.layout.overlay, root, false);
         root.addView(overlay);
+        if (options.clockStyle != ClockStyle.PLAIN) options.clockStyle.apply(context, (ViewGroup) overlay);
         bottomLine = overlay.findViewById(R.id.bottomLine);
         weather = overlay.findViewById(R.id.weather);
+        conditions = root.findViewById(R.id.conditions);
         TextView caption = overlay.findViewById(R.id.caption);
-        TextView credit = overlay.findViewById(R.id.credit);
+        credit = overlay.findViewById(R.id.credit);
         View empty = overlay.findViewById(R.id.empty);
         File dir = context.getExternalFilesDir(null);
         ((TextView) overlay.findViewById(R.id.emptyPath)).setText(
                 dir == null ? "" : new File(dir, Media.PICTURES).getPath());
 
-        int clockVisibility = options.clock ? View.VISIBLE : View.GONE;
+        // The styled line aligns its two halves on their baselines, which a view that is GONE does not have (it throws).
+        int hidden = options.clockStyle != ClockStyle.PLAIN ? View.INVISIBLE : View.GONE;
+        int clockVisibility = options.clock ? View.VISIBLE : hidden;
         overlay.findViewById(R.id.time).setVisibility(clockVisibility);
         overlay.findViewById(R.id.ampm).setVisibility(clockVisibility);
         overlay.findViewById(R.id.date).setVisibility(clockVisibility);
-        weather.setVisibility(View.GONE);
+        weather.setVisibility(hidden);
         bottomLine.setVisibility(options.clock || options.weather ? View.VISIBLE : View.GONE);
         // In full-screen mode the pictures cover everything: a dark fade keeps the bottom line readable.
         bottomFade = overlay.findViewById(R.id.bottomFade);
@@ -126,6 +136,22 @@ final class Scene {
         }
     }
 
+    /** For the settings: a still picture under the clock and the weather as the options have them. Not started. */
+    void preview(Bitmap picture, String by) {
+        root.removeView(stage);
+        ImageView still = new ImageView(context);
+        still.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        still.setImageBitmap(picture);
+        root.addView(still, 0, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        bottomLine.setAlpha(1f);
+        bottomFade.setAlpha(1f);
+        credit.setText(by);
+        credit.setAlpha(1f);
+        Weather.Reading last = Weather.Reading.from(context.getSharedPreferences("weather", Context.MODE_PRIVATE));
+        if (options.weather && last != null) showWeather(last);
+    }
+
     void stop() {
         running = false;
         handler.removeCallbacksAndMessages(null);
@@ -134,6 +160,11 @@ final class Scene {
         network = null;
         if (slides != null) slides.stop();
         if (prints != null) prints.stop();
+    }
+
+    /** A button on the remote: the next picture. The prints change by themselves. */
+    void next() {
+        if (slides != null) slides.next();
     }
 
     private void showBottomLine() {
@@ -170,9 +201,9 @@ final class Scene {
         if (!running) return;
         handler.postDelayed(refreshWeather, Weather.REFRESH_MS);
         SharedPreferences cache = context.getSharedPreferences("weather", Context.MODE_PRIVATE);
-        String cached = cache.getString("text", "");
+        Weather.Reading cached = Weather.Reading.from(cache);
         long age = System.currentTimeMillis() - cache.getLong("at", 0);
-        if (!cached.isEmpty() && age >= 0 && age < Weather.REFRESH_MS) {
+        if (cached != null && age >= 0 && age < Weather.REFRESH_MS) {
             showWeather(cached);
             return;
         }
@@ -190,22 +221,27 @@ final class Scene {
         if (n == null || !running) return;
         try {
             n.execute(() -> {
-                String text;
+                Weather.Reading reading;
                 try {
-                    text = Weather.now(lat, lon);
+                    reading = Weather.now(lat, lon);
                 } catch (Exception e) {
                     return;   // offline: keep what shows, try again in half an hour
                 }
-                cache.edit().putString("text", text).putLong("at", System.currentTimeMillis()).apply();
-                handler.post(() -> { if (running) showWeather(text); });
+                reading.save(cache.edit()).putLong("at", System.currentTimeMillis()).apply();
+                handler.post(() -> { if (running) showWeather(reading); });
             });
         } catch (java.util.concurrent.RejectedExecutionException ignored) {
             // Stopped meanwhile.
         }
     }
 
-    private void showWeather(String text) {
-        weather.setText(text);
+    private void showWeather(Weather.Reading reading) {
+        weather.setText(conditions == null ? reading.text() : reading.degrees());
+        if (conditions != null) {
+            String words = context.getString(reading.words());
+            String town = options.place.split(",")[0].trim();
+            conditions.setText(town.isEmpty() ? words : words + WebPhotos.SEPARATOR + town);
+        }
         weather.setVisibility(View.VISIBLE);
     }
 }

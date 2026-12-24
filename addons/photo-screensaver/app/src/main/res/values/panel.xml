@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PanelActivity and the clock styles (this fork), in English only: apart from strings.xml and its translations, so
+     taking a new release does not touch it. -->
+<resources>
+    <string name="panel_title" translatable="false">Screensaver</string>
+    <string name="panel_photos" translatable="false">Photos</string>
+    <string name="panel_topics" translatable="false">Categories</string>
+    <string name="panel_topics_value" translatable="false">%1$d of %2$d</string>
+    <string name="panel_topics_hint" translatable="false">OK switches a category on or off. Back when done.</string>
+    <string name="panel_every" translatable="false">New photo every</string>
+    <string name="panel_seconds" translatable="false">%1$d sec</string>
+    <string name="panel_minutes" translatable="false">%1$d min</string>
+    <string name="panel_zoom" translatable="false">Slow zoom</string>
+    <string name="panel_clock_weather" translatable="false">Clock and weather</string>
+    <string name="panel_clock" translatable="false">Time and date</string>
+    <string name="panel_style" translatable="false">Style</string>
+    <string name="panel_fades" translatable="false">Hide after 10 seconds</string>
+    <string name="panel_weather" translatable="false">Weather</string>
+    <string name="panel_town" translatable="false">Town</string>
+    <string name="panel_town_none" translatable="false">Not set</string>
+    <string name="panel_town_title" translatable="false">Town for the weather</string>
+    <string name="panel_more" translatable="false">More</string>
+    <string name="panel_start" translatable="false">Start the screensaver now</string>
+    <string name="panel_other" translatable="false">Other options</string>
+    <string name="panel_on" translatable="false">On</string>
+    <string name="panel_off" translatable="false">Off</string>
+    <string name="panel_keys" translatable="false">While it is on:  Right for the next photo,  Menu for this page,  any other button to leave.</string>
+
+    <string name="style_plain" translatable="false">Plain</string>
+    <string name="style_outfit" translatable="false">Modern</string>
+    <string name="style_cormorant" translatable="false">Classic</string>
+    <string name="style_bodoni" translatable="false">Elegant</string>
+    <string name="style_shoulders" translatable="false">Bold</string>
+
+    <string name="weather_sunny" translatable="false">Sunny</string>
+    <string name="weather_clear" translatable="false">Clear</string>
+    <string name="weather_partly_cloudy" translatable="false">Partly cloudy</string>
+    <string name="weather_cloudy" translatable="false">Cloudy</string>
+    <string name="weather_fog" translatable="false">Fog</string>
+    <string name="weather_rain" translatable="false">Rain</string>
+    <string name="weather_snow" translatable="false">Snow</string>
+    <string name="weather_thunder" translatable="false">Thunderstorm</string>
+</resources>

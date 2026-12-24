@@ -74,6 +74,6 @@ public class SlideshowActivity extends Activity {
     }
 
     private void openSettings() {
-        startActivity(new Intent(this, SettingsActivity.class));
+        startActivity(new Intent(this, PanelActivity.class));
     }
 }

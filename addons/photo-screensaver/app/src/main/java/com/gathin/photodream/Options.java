@@ -8,6 +8,8 @@ import java.io.File;
 /** The switches in SettingsActivity. All off by default: then it is the plain full-screen slideshow. */
 final class Options {
     static final String CLOCK = "clock";
+    /** How the time, the date and the weather look: a ClockStyle's name. */
+    static final String CLOCK_STYLE = "clock_style";
     static final String CLOCK_FADES = "clock_fades";
     static final String DATES = "photo_dates";
     static final String SKY = "sky";
@@ -27,6 +29,7 @@ final class Options {
     static final int DEFAULT_IDLE_MINUTES = 10;
 
     final boolean clock;
+    final ClockStyle clockStyle;
     final boolean clockFades;
     final boolean dates;
     final boolean sky;
@@ -46,6 +49,7 @@ final class Options {
 
     Options(SharedPreferences p, File dir) {
         clock = p.getBoolean(CLOCK, false);
+        clockStyle = ClockStyle.of(p.getString(CLOCK_STYLE, ""));
         clockFades = p.getBoolean(CLOCK_FADES, false);
         dates = p.getBoolean(DATES, false);
         sky = p.getBoolean(SKY, false);

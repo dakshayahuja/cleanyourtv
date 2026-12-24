@@ -49,10 +49,25 @@
 
         <!-- Opened by the TV's screensaver settings (xml/dream.xml), which needs it exported. -->
         <activity
+            android:name=".PanelActivity"
+            android:exported="true"
+            android:label="@string/settings_title"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
+
+        <!-- The rest of the options, from the panel's last row. -->
+        <activity
             android:name=".SettingsActivity"
             android:exported="true"
             android:label="@string/settings_title"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
+        <!-- For a button on the remote: opens the photos, and shows the next one while they are open. -->
+        <activity
+            android:name=".ButtonActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
 
         <!-- sync.sh writes the pictures through this: on TCL G10 a file the shell copies into Android/data
              belongs to the shell and the app gets EACCES reading it. WRITE_SECURE_SETTINGS: the adb shell has

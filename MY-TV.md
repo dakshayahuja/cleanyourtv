@@ -30,7 +30,9 @@ launcher" in this fork, that is the set and that is the folder: start from its R
   the 8 Christmas pictures meanwhile, and those do **not** switch back: after 7 January build and push the usual set
   (step 3 below, without `--christmas`).
 - **Screensaver:** Photos (`com.gathin.photodream`, `addons/photo-screensaver/` with this fork's live Unsplash source)
-  starts after 10 idle minutes, or at once with the SonyLIV button: random scenery, 30 s each, sharp 4K, clock on. The
+  starts after 10 idle minutes, or at once with the SonyLIV button (again, or Right: next photo): random scenery, 30 s
+  each, sharp 4K, Elegant clock, weather for Hyderabad. ≡ (Menu) while it shows opens its settings: categories, timing,
+  clock style, weather. The
   owner's Unsplash key and searches are only in the app's private storage on the TV; never commit them. Back to
   Google's: `settings put secure screensaver_components com.google.android.apps.tv.dreamx/.service.Backdrop`. `media_keeps_awake` (fork-only) holds the screen on
   while any app plays media sound, because Spotify doesn't. It runs in the Home-key helper, so it needs that helper
@@ -46,8 +48,9 @@ launcher" in this fork, that is the set and that is the folder: start from its R
 - **PS5 tile:** `tv.cleanyourtv.ps5`, source in `examples/tcl-55q6c-google-tv/ps5-shortcut/`.
 - **Remote:** YouTube 190, Netflix 4062, Prime 4099, Red 183 → YouTube, Green 184 → Spotify, Yellow 185 →
   Hotstar, Blue 186 → PS5, TCL Channel 4020 → next wallpaper (on Home), SonyLIV 4166 →
-  screensaver now (`action:com.google.android.pano.action.SLEEP`; the launcher's own `screensaver` word does nothing on this
-  TV, since its SystemUI Somnambulator opens and closes without starting one). Needs `appops set com.gathin.tvhome AUTO_START allow; appops write-settings`, or the key
+  photos, then next photo (`com.gathin.photodream/.ButtonActivity`, a page and not the system screensaver: TCL's firmware
+  closes that on its own app buttons). To start the real one: `am start -a com.google.android.pano.action.SLEEP`; the
+  launcher's own `screensaver` word does nothing on this TV. Needs `appops set com.gathin.tvhome AUTO_START allow; appops write-settings`, or the key
   services never bind.
 - **Kept on purpose:** all streaming apps, Play Store / Services, Chromecast (`mediashell`), voice (`katniss`),
   AirPlay, Miracast, Game Bar / Game Master (`com.tcl.gamebar`), every `com.tcl.tv*`, `com.mediatek.*`, `com.dolby.*`.

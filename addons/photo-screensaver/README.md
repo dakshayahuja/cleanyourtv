@@ -134,11 +134,12 @@ option is switched off, unseen, and go when the app is removed.
 With your own [Unsplash access key](https://unsplash.com/oauth/applications) on the TV, the full-screen slideshow
 shows random Unsplash photos instead of the synced and Bing ones. A round mixes three of your searches, 20 photos
 each, keeps those of at least the panel's size with 25 likes or more, and shows one per photographer, with the place
-and the credit in the top right corner. Each photo is loaded from Unsplash shortly before it shows: three wait their
+and the credit in the top right corner. Each photo is loaded from Unsplash shortly before it shows: five wait their
 turn, and the last ten shown go round again when the network is gone. At 30 seconds a photo, count on about 170 MB an
 hour, while the slideshow runs only.
 
-`unsplash.txt` is the key on the first line, then one search per line:
+`unsplash.txt` is the key on the first line, then one category per line: a search, or `Name: search`. With a dash in
+front it starts switched off. The settings switch them on and off.
 
 ```sh
 adb shell content write --uri content://com.gathin.photodream.files/unsplash.txt < unsplash.txt
@@ -148,6 +149,22 @@ adb shell content delete --uri content://com.gathin.photodream.files/unsplash.tx
 It goes to the app's private storage and cannot be read back. Keep the key out of git. Unsplash's
 [guidelines](https://help.unsplash.com/en/articles/2511245-unsplash-api-guidelines) rule out wallpaper apps and don't
 name private use, so this is for your own TV with your own key; don't hand out a build with a key.
+
+## Settings, clock styles and a remote button (this fork)
+
+`PanelActivity` is the settings page: rows changed with Left and Right beside a small live picture of the screensaver,
+the categories as tiles, and the town for the weather. The original list with every option (`SettingsActivity`) is its
+last row. Menu opens it from the photos; so does the TV's own screensaver settings page.
+
+The clock has five styles (`ClockStyle`): the plain one, and Modern, Classic, Elegant and Bold, with the date over a
+large time and the weather in words. Their fonts are cut-down copies of Outfit, Cormorant, Bodoni Moda, Jost and Big
+Shoulders (SIL Open Font License, [`FONT-LICENSE-OFL.txt`](FONT-LICENSE-OFL.txt)).
+
+While the photos show, Right is the next one, the volume and play buttons do their own work, and any other button
+closes them. `ButtonActivity` is for a button on the remote, in the launcher's `app_keys`:
+`"4166:com.gathin.photodream/.ButtonActivity"`. The first press opens the photos and each further one shows the next.
+It is an ordinary page and not the system screensaver, because TCL's firmware closes the screensaver on its own app
+buttons before any app sees them. It does not hold the screen on, so the real screensaver takes over once the TV is idle.
 
 ## Memory
 

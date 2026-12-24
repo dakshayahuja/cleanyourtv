@@ -51,7 +51,7 @@
     "184:com.spotify.tv.android",
     "185:in.startv.hotstar",
     "186:tv.cleanyourtv.ps5",
-    "4166:action:com.google.android.pano.action.SLEEP"
+    "4166:com.gathin.photodream/.ButtonActivity"
   ],
   "compact_inputs": true,
   "show_library_pill": false,

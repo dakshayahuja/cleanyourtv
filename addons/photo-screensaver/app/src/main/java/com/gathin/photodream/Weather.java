@@ -2,6 +2,7 @@ package com.gathin.photodream;
 
 import android.Manifest;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.location.LocationListener;
@@ -87,14 +88,58 @@ final class Weather {
         }
     }
 
-    /** "12°  ☁" for the place, blocking: call it off the main thread. */
-    static String now(double latitude, double longitude) throws IOException, JSONException {
+    /** The weather at a place: degrees, the WMO code, and whether it is day there. */
+    static final class Reading {
+        final int degrees;
+        final int code;
+        final boolean day;
+
+        Reading(int degrees, int code, boolean day) {
+            this.degrees = degrees;
+            this.code = code;
+            this.day = day;
+        }
+
+        /** The one kept from last time, or null. */
+        static Reading from(SharedPreferences cache) {
+            return cache.contains("code")
+                    ? new Reading(cache.getInt("degrees", 0), cache.getInt("code", 0), cache.getBoolean("day", true))
+                    : null;
+        }
+
+        SharedPreferences.Editor save(SharedPreferences.Editor cache) {
+            return cache.putInt("degrees", degrees).putInt("code", code).putBoolean("day", day);
+        }
+
+        String degrees() {
+            return degrees + "°";
+        }
+
+        /** "12°  ☁" */
+        String text() {
+            return degrees() + "  " + symbol(code, day);
+        }
+
+        /** The same groups as symbol(), in words. */
+        int words() {
+            if (code == 0 || code == 1) return day ? R.string.weather_sunny : R.string.weather_clear;
+            if (code == 2) return R.string.weather_partly_cloudy;
+            if (code == 45 || code == 48) return R.string.weather_fog;
+            if (code == 3) return R.string.weather_cloudy;
+            if (code >= 71 && code <= 77 || code == 85 || code == 86) return R.string.weather_snow;
+            if (code >= 95) return R.string.weather_thunder;
+            return R.string.weather_rain;
+        }
+    }
+
+    /** The weather for the place, blocking: call it off the main thread. */
+    static Reading now(double latitude, double longitude) throws IOException, JSONException {
         // Two decimals is about 1 km: enough for the weather, no more of where the TV is than that.
         String url = String.format(Locale.ROOT, "https://api.open-meteo.com/v1/forecast?latitude=%.2f"
                 + "&longitude=%.2f&current=temperature_2m,weather_code,is_day", latitude, longitude);
         JSONObject current = get(url).getJSONObject("current");
         int temp = (int) Math.round(current.getDouble("temperature_2m"));
-        return temp + "°  " + symbol(current.getInt("weather_code"), current.optInt("is_day", 1) == 1);
+        return new Reading(temp, current.getInt("weather_code"), current.optInt("is_day", 1) == 1);
     }
 
     /** A town as Open-Meteo's geocoding found it: its name for the settings screen, and where it is. */

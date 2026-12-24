@@ -27,6 +27,7 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
@@ -40,7 +41,7 @@ import java.util.Set;
 final class Unsplash {
     static final String FOLDER = "unsplash";
     static final String SETUP = "unsplash.txt";
-    static final int AHEAD = 3;
+    static final int AHEAD = 5;
     static final int KEEP = 10;
     private static final String NEW = "new-";
     private static final String OLD = "old-";
@@ -59,21 +60,67 @@ final class Unsplash {
     private static final long RETRY_MS = 60_000L;
     /** The only server pictures come from. Unsplash+ previews, which carry a watermark, are on another one. */
     private static final String IMAGES = "https://images.unsplash.com/";
-    private static final List<String> DEFAULT_TOPICS = Collections.singletonList("landscape nature");
+    private static final String DEFAULT_TOPIC = "landscape nature";
 
     /** Called on the worker thread when a picture has landed. */
     interface Listener {
         void added();
     }
 
-    /** What unsplash.txt holds: the access key on the first line, then one search per line. */
+    /** A category: what is asked of Unsplash, its name in the settings, and whether it is on from the start. */
+    static final class Topic {
+        final String search;
+        final String name;
+        final boolean usual;
+
+        Topic(String search, String name, boolean usual) {
+            this.search = search;
+            this.name = name;
+            this.usual = usual;
+        }
+
+        /** "Night sky: milky way stars", or a search alone; with a dash in front it starts switched off. */
+        static Topic parse(String line) {
+            boolean usual = !line.startsWith("-");
+            if (!usual) line = line.substring(1);
+            int colon = line.indexOf(':');
+            String search = line.substring(colon + 1).trim();
+            String name = colon < 0 ? search : line.substring(0, colon).trim();
+            return search.isEmpty() || name.isEmpty() ? null : new Topic(search, name, usual);
+        }
+
+        /** Its option in the settings. */
+        String option() {
+            return "topic:" + search;
+        }
+
+        boolean on(Map<String, ?> options) {
+            Object set = options.get(option());
+            return set instanceof Boolean ? (Boolean) set : usual;
+        }
+    }
+
+    /** What unsplash.txt holds: the access key on the first line, then one category per line. */
     static final class Setup {
         final String key;
-        final List<String> topics;
+        final List<Topic> topics;
 
-        Setup(String key, List<String> topics) {
+        Setup(String key, List<Topic> topics) {
             this.key = key;
             this.topics = topics;
+        }
+
+        /** The searches of the categories switched on; with none on, of those that start on, or else of all. */
+        List<String> searches(Map<String, ?> options) {
+            List<String> on = new ArrayList<>();
+            List<String> usual = new ArrayList<>();
+            List<String> all = new ArrayList<>();
+            for (Topic topic : topics) {
+                if (topic.on(options)) on.add(topic.search);
+                if (topic.usual) usual.add(topic.search);
+                all.add(topic.search);
+            }
+            return !on.isEmpty() ? on : !usual.isEmpty() ? usual : all;
         }
     }
 
@@ -88,6 +135,7 @@ final class Unsplash {
     }
 
     private final Setup setup;
+    private final List<String> searches;
     private final File folder;
     private final SharedPreferences state;
     private final int width;
@@ -97,9 +145,12 @@ final class Unsplash {
     /** Who took the photos of the round before, so a new round does not open with the same name. */
     private Set<String> lastAuthors = new HashSet<>();
     private boolean stopped;
+    /** The picture on screen has been shown before, for want of a new one. */
+    private boolean repeating;
 
     Unsplash(Context context, Setup setup, File dir, int width, int height) {
         this.setup = setup;
+        searches = setup.searches(Options.preferences(context).getAll());
         this.width = width;
         this.height = height;
         folder = new File(dir, FOLDER);
@@ -121,7 +172,13 @@ final class Unsplash {
         List<String> lines = new ArrayList<>();
         for (String line : text.split("\n")) if (!line.trim().isEmpty()) lines.add(line.trim());
         if (lines.isEmpty() || !lines.get(0).matches("[A-Za-z0-9_-]{20,100}")) return null;
-        return new Setup(lines.get(0), lines.size() > 1 ? lines.subList(1, lines.size()) : DEFAULT_TOPICS);
+        List<Topic> topics = new ArrayList<>();
+        for (String line : lines.subList(1, lines.size())) {
+            Topic topic = Topic.parse(line);
+            if (topic != null) topics.add(topic);
+        }
+        if (topics.isEmpty()) topics.add(new Topic(DEFAULT_TOPIC, DEFAULT_TOPIC, true));
+        return new Setup(lines.get(0), topics);
     }
 
     /** Unsplash's own address for a photo, cropped by its server to the panel; null for one not to show. */
@@ -131,8 +188,9 @@ final class Unsplash {
                 + "&fit=crop&crop=entropy&fm=jpg&q=80";
     }
 
-    /** The photographer, after the place; of a full street address only its first part. */
+    /** The photographer, after the place; of a full street address only its first part, and no name twice. */
     static String credit(String place, String author) {
+        place = String.join(", ", new LinkedHashSet<>(Arrays.asList(place.split(",\\s*"))));
         if (place.length() > PLACE_MAX) place = place.split(",")[0].trim();
         if (place.length() > PLACE_MAX) place = "";
         String by = "Photo by " + author + " on Unsplash";
@@ -158,10 +216,18 @@ final class Unsplash {
         return Media.list(new File(dir, FOLDER));
     }
 
+    /** Drops the photos not shown yet, so newly chosen searches show at once. Not while the slideshow runs. */
+    static void forgetWaiting(Context context) {
+        File dir = context.getExternalFilesDir(null);
+        if (dir == null) return;
+        for (File file : list(dir)) if (file.getName().startsWith(NEW)) remove(file);
+    }
+
     /** Decoder thread: the next picture, marked as shown, or null when there is none at all. */
     synchronized File next() {
         String name = pick(names());
         if (name == null) return null;
+        repeating = name.startsWith(OLD);
         File file = new File(folder, name);
         File now = new File(folder, shown(name, System.currentTimeMillis()));
         note(file).renameTo(note(now));
@@ -172,6 +238,13 @@ final class Unsplash {
         for (int i = 0; i < old.size() - KEEP; i++) remove(new File(folder, old.get(i)));
         notifyAll();   // one fewer waiting: run() fetches another
         return file;
+    }
+
+    /** Whether a new picture should take the place of the one on screen at once; true once for each. */
+    synchronized boolean overdue() {
+        boolean was = repeating;
+        repeating = false;
+        return was;
     }
 
     synchronized void stop() {
@@ -229,7 +302,7 @@ final class Unsplash {
 
     /** A new round: photos of a few of the topics, shuffled together, one of each photographer. */
     private void ask() throws IOException, JSONException {
-        List<String> topics = new ArrayList<>(setup.topics);
+        List<String> topics = new ArrayList<>(searches);
         Collections.shuffle(topics, random);
         List<Photo> round = new ArrayList<>();
         Set<String> authors = new HashSet<>();
