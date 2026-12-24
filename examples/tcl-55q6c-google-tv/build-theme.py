@@ -3,9 +3,10 @@
 The pictures stay in their own theme folders (with their CREDITS.md); this copies them into one shuffled
 collection, each renamed <theme>-<file> so names never collide, and merges their captions.txt.
 
-    python3 -I examples/tcl-55q6c-google-tv/build-theme.py [out_dir]
+    python3 -I examples/tcl-55q6c-google-tv/build-theme.py [--christmas] [out_dir]
     TV_HOST=<tv ip> tools/theme.sh <out_dir>
 
+--christmas builds the Christmas pictures alone, for the weeks the festive skin is on; without it, the usual set.
 out_dir defaults to ~/Documents/cleanyourtv-work/tv-theme.nosync (".nosync" keeps iCloud from making
 " 2" copies of the pictures) and is replaced on every run.
 """
@@ -16,13 +17,20 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 THEMES = HERE.parents[1] / "themes"
-# The picture sets the owner kept from the 3.6 gallery: Ridgelines, Nature (calm) and Twilight.
-SOURCES = ["ridgelines", "nature-calm", "twilight"]
+# The picture sets the owner kept from the 3.6 gallery: Ridgelines, Nature (calm) and Twilight, plus two from 3.8's
+# PrismUI. None takes every picture of the theme; a list names the ones to take.
+USUAL = {"ridgelines": None, "nature-calm": None, "twilight": None, "prismui": ["02-peaks.jpg", "03-rain-noir.jpg"]}
+CHRISTMAS = {"christmas": None}
 PICTURE = {".jpg", ".jpeg", ".png", ".webp"}
 
 
 def main() -> None:
-    out = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else Path.home() / "Documents/cleanyourtv-work/tv-theme.nosync"
+    args = sys.argv[1:]
+    sources = CHRISTMAS if "--christmas" in args else USUAL
+    args = [a for a in args if a != "--christmas"]
+    if len(args) > 1 or any(a.startswith("-") for a in args):
+        sys.exit("usage: build-theme.py [--christmas] [out_dir]")   # out_dir is wiped: never guess at it
+    out = Path(args[0]).expanduser() if args else Path.home() / "Documents/cleanyourtv-work/tv-theme.nosync"
     if out.exists():
         shutil.rmtree(out)
     walls = out / "wallpapers"
@@ -31,7 +39,7 @@ def main() -> None:
 
     captions = []
     count = 0
-    for theme in SOURCES:
+    for theme, only in sources.items():
         src = THEMES / theme / "wallpapers"
         names = {}
         cap = src / "captions.txt"
@@ -39,20 +47,20 @@ def main() -> None:
             for line in cap.read_text(encoding="utf-8").splitlines():
                 if "\t" in line and not line.startswith("#"):
                     f, name = line.split("\t", 1)
-                    names[f.strip()] = name.strip()
+                    names[f.strip()] = name.split(" · ")[0].strip()   # title only; the credit is in CREDITS.md
         for pic in sorted(src.iterdir()):
-            if pic.suffix.lower() not in PICTURE:
+            if pic.suffix.lower() not in PICTURE or (only and pic.name not in only):
                 continue
             target = f"{theme}-{pic.name}"
             shutil.copy2(pic, walls / target)
             count += 1
-            if pic.name in names:
-                captions.append(f"{target}\t{names[pic.name]}")
+            plain = pic.stem.lstrip("0123456789-").replace("-", " ").capitalize()
+            captions.append(f"{target}\t{names.get(pic.name, plain)}")
     (walls / "captions.txt").write_text(
         "# Merged from the source themes' captions.txt; credits are in themes/<name>/CREDITS.md\n"
         + "\n".join(captions) + "\n", encoding="utf-8")
     write_index(out, captions)
-    print(f"{out}: {count} pictures from {', '.join(SOURCES)}")
+    print(f"{out}: {count} pictures from {', '.join(sources)}")
 
 
 def write_index(out: Path, captions: list) -> None:

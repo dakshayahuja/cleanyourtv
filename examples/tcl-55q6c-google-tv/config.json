@@ -1,5 +1,5 @@
 {
-  "columns": 7,
+  "columns": 8,
   "dock_apps": [
     "tv.cleanyourtv.ps5",
     "com.google.android.youtube.tv",
@@ -7,7 +7,8 @@
     "com.netflix.ninja",
     "in.startv.hotstar",
     "com.amazon.amazonvideo.livingroom",
-    "tv.twitch.android.app"
+    "tv.twitch.android.app",
+    "com.instagram.airwave"
   ],
   "fill_dock": false,
   "hidden_apps": [
@@ -78,11 +79,14 @@
     "tv.cleanyourtv.ps5"
   ],
   "icon_only_buttons": true,
-  "wifi_label_width": 300,
+  "wifi_label_width": 205,
   "ambient_strength": 45,
   "next_wallpaper_button": true,
   "next_wallpaper_keycodes": [
     4020
   ],
-  "wallpaper_crossfade": true
+  "wallpaper_crossfade": true,
+  "seasonal_skin": "christmas",
+  "festival_until": "2027-01-07",
+  "media_keeps_awake": true
 }
