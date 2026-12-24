@@ -72,6 +72,23 @@ launcher" in this fork, that is the set and that is the folder: start from its R
     `~/Library/Caches/cleanyourtv-build` so iCloud doesn't copy them.
   - 2.5 backup: `~/Documents/cleanyourtv-work/upgrade-backup/` (installed 2.5 APK and live theme)
 
+## Local setup on acernitro (home server, Arch Linux)
+
+Set up on 24 December 2026 so the owner can change the TV from their phone. Same tool versions and signing key as the Mac.
+
+- Repo: `~/Documents/cleanyourtv`. Tools: `~/Documents/cleanyourtv-work`, with short steps in its `README.md`. Pull before
+  starting and push when done. Before installing, check the Mac has no newer uncommitted or unpushed work already on the TV.
+- **Load the tools first:** `. ~/Documents/cleanyourtv-work/env.sh` sets JDK 17, Android SDK 34, adb, the signing key folder and
+  `TV_ADB_BINARY`, so `tools/tv.py`, `tools/theme.sh` and the install scripts work over Wireless debugging.
+- **Find the TV:** `adb mdns services`, the address on the `_adb-tls-connect` line; then `adb connect <tv ip:port>`. This machine is
+  paired. If the TV isn't listed, ask the owner to switch Wireless debugging on.
+- **Screensaver:** `~/Documents/cleanyourtv-work/build-photos.sh` runs tests, lint and the release build. With `TV=<tv ip:port>` in
+  front it also installs.
+- **Launcher:** build with `./gradlew --no-daemon assembleRelease` in `launcher/`. To install, follow step 4 below, using
+  `env.sh` for the JDK and SDK paths.
+- **Signing key:** `~/Documents/cleanyourtv-work/android-user/debug.keystore`, the same key as on the Mac. Never commit, replace
+  or delete it.
+
 ## Working on it
 
 1. Ask the owner to switch **USB debugging** on (Settings → System → Developer options) and accept the prompt.
