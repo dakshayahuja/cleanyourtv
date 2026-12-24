@@ -106,7 +106,8 @@ final class WebPhotos {
         File note = note(picture);
         try {
             if (!note.isFile() || note.length() > 1024) return "";
-            return new String(Files.readAllBytes(note.toPath()), StandardCharsets.UTF_8).trim();
+            return new String(Files.readAllBytes(note.toPath()), StandardCharsets.UTF_8).trim()
+                    .split("\n")[0];   // Unsplash keeps the search on a second line
         } catch (Exception e) {
             return "";
         }

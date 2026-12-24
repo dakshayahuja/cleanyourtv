@@ -132,11 +132,11 @@ option is switched off, unseen, and go when the app is removed.
 ## Live photos from Unsplash (this fork)
 
 With your own [Unsplash access key](https://unsplash.com/oauth/applications) on the TV, the full-screen slideshow
-shows random Unsplash photos instead of the synced and Bing ones. A round mixes three of your searches, 20 photos
+shows random Unsplash photos instead of the synced and Bing ones. A round mixes three of your searches, 30 photos
 each, keeps those of at least the panel's size with 25 likes or more, and shows one per photographer, with the place
 and the credit in the top right corner. Each photo is loaded from Unsplash shortly before it shows: five wait their
-turn, and the last ten shown go round again when the network is gone. At 30 seconds a photo, count on about 170 MB an
-hour, while the slideshow runs only.
+turn, and the last 60 shown go round again, those of the chosen categories first, when the network is gone or the
+hour's 50 requests are used up. At 30 seconds a photo, count on about 220 MB an hour, while the slideshow runs only.
 
 `unsplash.txt` is the key on the first line, then one category per line: a search, or `Name: search`. With a dash in
 front it starts switched off. The settings switch them on and off.
@@ -153,7 +153,7 @@ name private use, so this is for your own TV with your own key; don't hand out a
 ## Settings, clock styles and a remote button (this fork)
 
 `PanelActivity` is the settings page: rows changed with Left and Right beside a small live picture of the screensaver,
-the categories as tiles, and the town for the weather. The original list with every option (`SettingsActivity`) is its
+the categories as tiles, a button that fetches a new round of photos at once, and the town for the weather. The original list with every option (`SettingsActivity`) is its
 last row. Down opens it from the photos, and so does Menu where the TV passes it on (TCL opens its own quick settings);
 the TV's screensaver settings page has it too.
 

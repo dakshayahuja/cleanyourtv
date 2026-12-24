@@ -55,6 +55,9 @@ public class PanelActivity extends Activity {
     private Bitmap picture;
     private String credit = "";
     private final List<Row> rows = new ArrayList<>();
+    /** The button for new photos: the fetch under way, or null, and what its row says. */
+    private Unsplash fetching;
+    private String fetchStatus = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -112,6 +115,7 @@ public class PanelActivity extends Activity {
             list.addView(row(R.string.panel_topics, () -> getString(R.string.panel_topics_value,
                     setup.searches(preferences.getAll()).size(), setup.topics.size()), null, () -> open(topicsPage(setup))));
         }
+        if (setup != null) list.addView(row(R.string.panel_fetch, () -> fetchStatus, null, () -> fetchPhotos(setup)));
         list.addView(row(R.string.panel_every, () -> duration(options().secondsPerPicture), by -> {
             int now = options().secondsPerPicture, at = 0;
             while (at < SECONDS.length - 1 && SECONDS[at] < now) at++;
@@ -185,7 +189,7 @@ public class PanelActivity extends Activity {
         card.addView(scene.root, new FrameLayout.LayoutParams(screen.widthPixels, screen.heightPixels));
     }
 
-    /** The photo shown last, or a synced picture; null while there is none. */
+    /** The photo that comes next, or else the one shown last, or a synced picture; null while there is none. */
     private void loadPicture() {
         File dir = getExternalFilesDir(null);
         if (dir == null) return;
@@ -193,6 +197,7 @@ public class PanelActivity extends Activity {
         if (files.isEmpty()) files = Media.list(new File(dir, Media.PICTURES));
         File file = null;
         for (File f : files) if (!Media.video(f.getName())) file = f;
+        if (!files.isEmpty() && files.get(0).getName().startsWith("new-")) file = files.get(0);
         if (file == null) return;
         BitmapFactory.Options decode = new BitmapFactory.Options();
         decode.inJustDecodeBounds = true;
@@ -201,6 +206,49 @@ public class PanelActivity extends Activity {
         decode.inSampleSize = Math.max(1, Integer.highestOneBit(Math.max(1, decode.outWidth / dp(CARD_WIDTH))));
         picture = BitmapFactory.decodeFile(file.getPath(), decode);
         credit = WebPhotos.credit(file);
+    }
+
+    /** A new round of photos now, in the place of those waiting; the row counts them in. */
+    private void fetchPhotos(Unsplash.Setup setup) {
+        File dir = getExternalFilesDir(null);
+        if (fetching != null || dir == null) return;
+        int[] panel = WebPhotos.panel(this, getResources().getDisplayMetrics());
+        Unsplash source = new Unsplash(this, setup, dir, panel[0], panel[1]);
+        fetching = source;
+        showFetch(source, getString(R.string.panel_fetch_asking), false);
+        new Thread(() -> {
+            int result;
+            try {
+                result = source.refresh(ready -> runOnUiThread(() -> showFetch(source,
+                        getString(R.string.panel_topics_value, ready, Unsplash.AHEAD), false)))
+                        ? R.string.panel_fetch_ready : R.string.panel_fetch_nothing;
+            } catch (Unsplash.LimitReached e) {
+                result = R.string.panel_fetch_limit;
+            } catch (Exception e) {
+                result = R.string.panel_fetch_offline;
+            }
+            String said = getString(result);
+            runOnUiThread(() -> showFetch(source, said, true));
+        }, "new-photos").start();
+    }
+
+    private void showFetch(Unsplash source, String status, boolean done) {
+        if (fetching != source || isDestroyed()) return;
+        fetchStatus = status;
+        if (done) fetching = null;
+        for (Row row : rows) row.update();
+        if (!done) return;
+        loadPicture();
+        if (main.getParent() != null) refreshPreview();
+    }
+
+    @Override
+    protected void onStop() {
+        // The photos fetch for themselves from here on.
+        if (fetching != null) fetching.stop();
+        fetching = null;
+        fetchStatus = "";
+        super.onStop();
     }
 
     private void fetchWeather() {
@@ -254,8 +302,9 @@ public class PanelActivity extends Activity {
                 v.animate().scaleX(focused ? 1.06f : 1f).scaleY(focused ? 1.06f : 1f).setDuration(120).start();
             });
             tile.setOnClickListener(v -> {
-                preferences.edit().putBoolean(topic.option(), !topic.on(preferences.getAll())).apply();
-                Unsplash.forgetWaiting(this);
+                boolean on = !topic.on(preferences.getAll());
+                preferences.edit().putBoolean(topic.option(), on).apply();
+                Unsplash.switched(this, topic, on);
                 look.run();
             });
             GridLayout.LayoutParams at = new GridLayout.LayoutParams();

@@ -7,6 +7,12 @@
     <string name="panel_topics" translatable="false">Categories</string>
     <string name="panel_topics_value" translatable="false">%1$d of %2$d</string>
     <string name="panel_topics_hint" translatable="false">OK switches a category on or off. Back when done.</string>
+    <string name="panel_fetch" translatable="false">Get new photos now</string>
+    <string name="panel_fetch_asking" translatable="false">Asking…</string>
+    <string name="panel_fetch_ready" translatable="false">Ready</string>
+    <string name="panel_fetch_nothing" translatable="false">Nothing new</string>
+    <string name="panel_fetch_limit" translatable="false">Limit, try later</string>
+    <string name="panel_fetch_offline" translatable="false">No connection</string>
     <string name="panel_every" translatable="false">New photo every</string>
     <string name="panel_seconds" translatable="false">%1$d sec</string>
     <string name="panel_minutes" translatable="false">%1$d min</string>

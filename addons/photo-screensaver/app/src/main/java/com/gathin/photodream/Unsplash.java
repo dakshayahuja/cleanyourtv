@@ -19,10 +19,10 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -30,6 +30,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.function.IntConsumer;
 
 /**
  * Random photos straight from Unsplash, on while unsplash.txt holds the owner's own access key (setup). Each
@@ -42,15 +45,17 @@ final class Unsplash {
     static final String FOLDER = "unsplash";
     static final String SETUP = "unsplash.txt";
     static final int AHEAD = 5;
-    static final int KEEP = 10;
+    static final int KEEP = 60;
+    /** Fewer photos than this of the chosen categories, and all the kept ones go round when there is nothing new. */
+    private static final int REPEAT_MIN = 5;
     private static final String NEW = "new-";
     private static final String OLD = "old-";
     /**
      * A round mixes TOPICS searches of BATCH photos each: one search alone is many of the same kind in a row.
-     * At 30 seconds a photo that is about 15 requests an hour, of the 50 a free key has.
+     * At 30 seconds a photo that is about 11 requests an hour, of the 50 a free key has.
      */
     private static final int TOPICS = 3;
-    private static final int BATCH = 20;
+    private static final int BATCH = 30;   // the most Unsplash gives for one request
     /** Fewer likes than this and a random pick is as often a dull photo as a good one. */
     private static final int LIKES_MIN = 25;
     private static final int PLACE_MAX = 40;
@@ -125,12 +130,13 @@ final class Unsplash {
     }
 
     private static final class Photo {
-        final String id, url, credit;
+        final String id, url, credit, search;
 
-        Photo(String id, String url, String credit) {
+        Photo(String id, String url, String credit, String search) {
             this.id = id;
             this.url = url;
             this.credit = credit;
+            this.search = search;
         }
     }
 
@@ -141,9 +147,12 @@ final class Unsplash {
     private final int width;
     private final int height;
     private final Random random = new Random();
-    private final Deque<Photo> queue = new ArrayDeque<>();
+    /** What is left of the round. Kept while the app lives, so opening the photos again does not cost a new one. */
+    private static final Deque<Photo> queue = new ConcurrentLinkedDeque<>();
     /** Who took the photos of the round before, so a new round does not open with the same name. */
-    private Set<String> lastAuthors = new HashSet<>();
+    private static volatile Set<String> lastAuthors = new HashSet<>();
+    /** Searches switched on since the last round: the next one starts with them. */
+    private static final Set<String> wanted = ConcurrentHashMap.newKeySet();
     private boolean stopped;
     /** The picture on screen has been shown before, for want of a new one. */
     private boolean repeating;
@@ -216,22 +225,58 @@ final class Unsplash {
         return Media.list(new File(dir, FOLDER));
     }
 
-    /** Drops the photos not shown yet, so newly chosen searches show at once. Not while the slideshow runs. */
-    static void forgetWaiting(Context context) {
+    /**
+     * A category was switched. Off: its photos leave the queue, which costs no request. On: a new round is asked for,
+     * starting with it. Not while the slideshow runs.
+     */
+    static void switched(Context context, Topic topic, boolean on) {
         File dir = context.getExternalFilesDir(null);
-        if (dir == null) return;
-        for (File file : list(dir)) if (file.getName().startsWith(NEW)) remove(file);
+        if (on) wanted.add(topic.search);
+        else wanted.remove(topic.search);
+        queue.removeIf(photo -> on || photo.search.equals(topic.search));
+        if (dir != null) shelve(dir, on ? null : topic.search);
+    }
+
+    /** Counts the waiting photos of a search, or of all, as shown: they are only for when there is nothing new. */
+    private static void shelve(File dir, String search) {
+        for (File file : list(dir)) {
+            if (file.getName().startsWith(NEW) && (search == null || search.equals(searchOf(file)))) markShown(file);
+        }
+    }
+
+    private static File markShown(File file) {
+        File now = new File(file.getParentFile(), shown(file.getName(), System.currentTimeMillis()));
+        note(file).renameTo(note(now));
+        return file.renameTo(now) ? now : file;
+    }
+
+    /** The search that found a photo: the second line of its note, after the credit; "" when it is not known. */
+    private static String searchOf(File picture) {
+        try {
+            return searchIn(new String(Files.readAllBytes(note(picture).toPath()), StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            return "";
+        }
+    }
+
+    static String searchIn(String note) {
+        int line = note.indexOf('\n');
+        return line < 0 ? "" : note.substring(line + 1).trim();
     }
 
     /** Decoder thread: the next picture, marked as shown, or null when there is none at all. */
     synchronized File next() {
-        String name = pick(names());
+        List<String> names = names();
+        String name = pick(names);
         if (name == null) return null;
         repeating = name.startsWith(OLD);
-        File file = new File(folder, name);
-        File now = new File(folder, shown(name, System.currentTimeMillis()));
-        note(file).renameTo(note(now));
-        if (file.renameTo(now)) file = now;
+        if (repeating) {
+            // Nothing new: those of the chosen categories go round, unless there are too few to be worth it.
+            List<String> chosen = new ArrayList<>();
+            for (String old : names) if (searches.contains(searchOf(new File(folder, old)))) chosen.add(old);
+            if (chosen.size() >= REPEAT_MIN) name = pick(chosen);
+        }
+        File file = markShown(new File(folder, name));
         List<String> old = new ArrayList<>();
         for (String other : names()) if (other.startsWith(OLD)) old.add(other);
         Collections.sort(old);
@@ -259,7 +304,7 @@ final class Unsplash {
         if (files != null) for (File file : files) file.delete();
         while (waitForRoom()) {
             try {
-                if (queue.isEmpty()) ask();
+                if (queue.isEmpty()) queue.addAll(ask());
                 Photo photo = queue.poll();
                 if (photo != null && fetch(photo)) listener.added();
                 else if (photo == null) pause(RETRY_MS);
@@ -267,6 +312,37 @@ final class Unsplash {
                 pause(RETRY_MS);   // the pictures shown before go round meanwhile
             }
         }
+    }
+
+    /** Unsplash turned the request down: the hour's requests are used up. */
+    static final class LimitReached extends IOException {
+        LimitReached(int code) {
+            super("HTTP " + code);
+        }
+    }
+
+    /**
+     * Blocking, for the settings' button: a new round in the place of the photos waiting, which stay when it cannot be
+     * had. {@code ready} gets how many of the AHEAD photos are there as each lands; false when there was nothing new.
+     */
+    boolean refresh(IntConsumer ready) throws IOException, JSONException {
+        if (!folder.isDirectory() && !folder.mkdirs()) return false;
+        List<Photo> round = ask();
+        if (round.isEmpty()) return false;
+        synchronized (this) {
+            if (stopped) return false;
+            queue.clear();
+            shelve(folder.getParentFile(), null);
+            queue.addAll(round);
+        }
+        int landed = 0;
+        for (Photo photo; landed < AHEAD && (photo = queue.poll()) != null; ) {
+            if (fetch(photo)) ready.accept(++landed);
+            synchronized (this) {
+                if (stopped) break;
+            }
+        }
+        return landed > 0;
     }
 
     private synchronized boolean waitForRoom() {
@@ -301,15 +377,25 @@ final class Unsplash {
     }
 
     /** A new round: photos of a few of the topics, shuffled together, one of each photographer. */
-    private void ask() throws IOException, JSONException {
+    private List<Photo> ask() throws IOException, JSONException {
         List<String> topics = new ArrayList<>(searches);
         Collections.shuffle(topics, random);
+        topics.sort(Comparator.comparing(topic -> !wanted.contains(topic)));   // keeps the shuffle otherwise
+        topics = topics.subList(0, Math.min(TOPICS, topics.size()));
         List<Photo> round = new ArrayList<>();
         Set<String> authors = new HashSet<>();
-        for (String topic : topics.subList(0, Math.min(TOPICS, topics.size()))) ask(topic, round, authors);
+        for (String topic : topics) {
+            try {
+                ask(topic, round, authors);
+            } catch (IOException e) {
+                if (round.isEmpty()) throw e;
+                break;   // the hour's requests ran out half-way: what came is a round too
+            }
+        }
+        wanted.removeAll(topics);
         lastAuthors = authors;
         Collections.shuffle(round, random);
-        queue.addAll(round);
+        return round;
     }
 
     private void ask(String topic, List<Photo> round, Set<String> authors) throws IOException, JSONException {
@@ -327,7 +413,7 @@ final class Unsplash {
             if (lastAuthors.contains(author) || !authors.add(author)) continue;
             JSONObject location = photo.optJSONObject("location");
             String place = location == null || location.isNull("name") ? "" : location.optString("name").trim();
-            round.add(new Photo(id, url, credit(place, author)));
+            round.add(new Photo(id, url, credit(place, author), topic));
         }
     }
 
@@ -352,7 +438,7 @@ final class Unsplash {
                 part.delete();
                 return false;
             }
-            Files.write(note(picture).toPath(), photo.credit.getBytes(StandardCharsets.UTF_8));
+            Files.write(note(picture).toPath(), (photo.credit + "\n" + photo.search).getBytes(StandardCharsets.UTF_8));
             return part.renameTo(picture);
         }
     }
@@ -370,6 +456,7 @@ final class Unsplash {
         int code = connection.getResponseCode();
         if (code != HttpURLConnection.HTTP_OK) {
             connection.disconnect();
+            if (withKey && (code == 403 || code == 429)) throw new LimitReached(code);
             throw new IOException("HTTP " + code);
         }
         return connection;

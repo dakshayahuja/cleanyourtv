@@ -74,6 +74,11 @@ public class UnsplashTest {
         assertEquals("old-9--x.jpg", Unsplash.shown("old-5--x.jpg", 9));
     }
 
+    @Test public void theSearchIsTheNotesSecondLine() {
+        assertEquals("sports car", Unsplash.searchIn("Photo by Ann on Unsplash\nsports car"));
+        assertEquals("", Unsplash.searchIn("Photo by Ann on Unsplash"));
+    }
+
     @Test public void credits() {
         assertEquals("Photo by Ann on Unsplash", Unsplash.credit("", "Ann"));
         assertEquals("Oslo · Photo by Ann on Unsplash", Unsplash.credit("Oslo", "Ann"));
