@@ -49,9 +49,10 @@ launcher" in this fork, that is the set and that is the folder: start from its R
 
 ## Local setup on the owner's Mac
 
-- Repo: `~/Documents/cleanyourtv` (branch `upgrade-3.8` for 3.8, `upgrade-3.6` for 3.6, `main` for the 2.5 baseline). Do not
-  merge upstream `main` into them: each is a release tag plus the TCL setup. For a new version, branch from the latest one
-  and merge the release tag.
+- Repo: `~/Documents/cleanyourtv` (`main` is what runs on the TV, now 3.8, the same as `upgrade-3.8`; `upgrade-3.6` is 3.6 and
+  `backup/main-2.5` the old 2.5 `main`). Do not merge upstream `main` into them, or press "Sync fork" on GitHub: each is a
+  release tag plus the TCL setup. For a new version, branch from `main`, merge the release tag, and move `main` once it
+  runs on the TV.
 - Toolchain and backups: `~/Documents/cleanyourtv-work`
   - adb: `~/Documents/cleanyourtv-work/android/platform-tools/adb`
   - JDK 17: `~/Documents/cleanyourtv-work/stock-3.6/toolchain/zulu17.54.21-ca-jdk17.0.13-macosx_aarch64`

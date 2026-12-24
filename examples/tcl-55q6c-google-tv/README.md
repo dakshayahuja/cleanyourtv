@@ -106,7 +106,7 @@ Two launcher options from the 2.5 fork are ported to 3.6, each off by default an
 The 2.5 fork also hid the "App library" pill after the last row when `library_button` was on; 3.6 has this
 upstream as `show_library_pill: false`.
 
-The fork's `main` branch records the 2.5 setup. Its theme matches the live 2.5 theme except for
+The fork's `backup/main-2.5` branch records the 2.5 setup. Its theme matches the live 2.5 theme except for
 `show_stats: true`, which was enabled later. The installed APK and the live theme were backed up
 outside Git. An in-place APK update requires the original Android debug signing key.
 
