@@ -129,6 +129,26 @@ screensaver or the card's slideshow runs, never in the background, and stop when
 "Fetching photos from the web" shows until the first picture lands. The pictures stay on the TV when the
 option is switched off, unseen, and go when the app is removed.
 
+## Live photos from Unsplash (this fork)
+
+With your own [Unsplash access key](https://unsplash.com/oauth/applications) on the TV, the full-screen slideshow
+shows random Unsplash photos instead of the synced and Bing ones. A round mixes three of your searches, 20 photos
+each, keeps those of at least the panel's size with 25 likes or more, and shows one per photographer, with the place
+and the credit in the top right corner. Each photo is loaded from Unsplash shortly before it shows: three wait their
+turn, and the last ten shown go round again when the network is gone. At 30 seconds a photo, count on about 170 MB an
+hour, while the slideshow runs only.
+
+`unsplash.txt` is the key on the first line, then one search per line:
+
+```sh
+adb shell content write --uri content://com.gathin.photodream.files/unsplash.txt < unsplash.txt
+adb shell content delete --uri content://com.gathin.photodream.files/unsplash.txt    # off again
+```
+
+It goes to the app's private storage and cannot be read back. Keep the key out of git. Unsplash's
+[guidelines](https://help.unsplash.com/en/articles/2511245-unsplash-api-guidelines) rule out wallpaper apps and don't
+name private use, so this is for your own TV with your own key; don't hand out a build with a key.
+
 ## Memory
 
 At most two screen-sized pictures are held, as GPU bitmaps, and one hardware video player. A 4K picture

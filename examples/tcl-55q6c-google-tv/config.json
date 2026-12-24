@@ -15,6 +15,7 @@
     "com.android.tv.settings",
     "com.android.vending",
     "com.apple.atve.androidtv.appletv",
+    "com.gathin.photodream",
     "com.gathin.tvhome",
     "com.google.android.play.games",
     "com.google.android.videos",
@@ -49,7 +50,8 @@
     "183:com.google.android.youtube.tv",
     "184:com.spotify.tv.android",
     "185:in.startv.hotstar",
-    "186:tv.cleanyourtv.ps5"
+    "186:tv.cleanyourtv.ps5",
+    "4166:action:com.google.android.pano.action.SLEEP"
   ],
   "compact_inputs": true,
   "show_library_pill": false,

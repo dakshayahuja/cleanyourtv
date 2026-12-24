@@ -17,6 +17,8 @@ import java.io.FileNotFoundException;
  *   content write  --uri content://com.gathin.photodream.files/seconds.txt < /data/local/tmp/seconds.txt
  *   content delete --uri content://com.gathin.photodream.files/pictures/sea.jpg
  *   content delete --uri content://com.gathin.photodream.files/pictures      (every picture and clip)
+ *
+ * unsplash.txt (Unsplash) holds an access key, so it goes to the app's private storage and is never read back.
  */
 public class FilesProvider extends ContentProvider {
 
@@ -25,6 +27,9 @@ public class FilesProvider extends ContentProvider {
     }
 
     private File file(Uri uri) throws FileNotFoundException {
+        if (Media.isUnsplashSetup(uri.getPathSegments()) && getContext() != null) {
+            return new File(getContext().getFilesDir(), Unsplash.SETUP);
+        }
         String path = Media.path(uri.getPathSegments());
         File dir = dir();
         if (dir == null || path == null) throw new FileNotFoundException(String.valueOf(uri));
@@ -41,6 +46,7 @@ public class FilesProvider extends ContentProvider {
             return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_WRITE_ONLY
                     | ParcelFileDescriptor.MODE_CREATE | ParcelFileDescriptor.MODE_TRUNCATE);
         }
+        if (Media.isUnsplashSetup(uri.getPathSegments())) throw new FileNotFoundException(String.valueOf(uri));
         return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
     }
 

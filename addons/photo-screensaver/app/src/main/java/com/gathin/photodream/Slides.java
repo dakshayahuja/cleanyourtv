@@ -39,7 +39,7 @@ import java.util.concurrent.Executors;
  * then the loop moves on.
  *
  * With the web photos option on, the pictures WebPhotos downloads join the synced ones, each with its credit
- * in the top right corner.
+ * in the top right corner. With an Unsplash key set up (Unsplash), its live photos show instead of both.
  */
 final class Slides {
 
@@ -68,6 +68,9 @@ final class Slides {
     private final int webMinW;
     private final int webMinH;
     private WebPhotos web;
+    /** The Unsplash key and searches, or null: then the pictures are the synced and the web ones. */
+    private final Unsplash.Setup liveSetup;
+    private volatile Unsplash live;
     private ExecutorService network;
     private ImageView front;
     private ImageView back;
@@ -146,13 +149,14 @@ final class Slides {
         images = dir == null ? new ArrayList<>() : Media.list(new File(dir, Media.PICTURES));
         if (caption != null) caption.setAlpha(0f);
         this.dir = dir;
-        webOn = options.web && dir != null;
+        liveSetup = dir == null ? null : Unsplash.setup(context);
+        webOn = options.web && dir != null && liveSetup == null;
         int[] screen = WebPhotos.panel(context, metrics);
         webMinW = screen[0];
         webMinH = screen[1];
-        if (webOn) images = listAll();
+        if (online()) images = listAll();
         credit.setAlpha(0f);
-        if (!webOn) credit.setVisibility(View.GONE);
+        if (!online()) credit.setVisibility(View.GONE);
     }
 
     private ImageView image(FrameLayout stage) {
@@ -164,17 +168,23 @@ final class Slides {
         return view;
     }
 
-    /** The synced pictures and clips, then what the web photos option has downloaded. */
+    /** Pictures come from the web, each with its credit. */
+    private boolean online() {
+        return webOn || liveSetup != null;
+    }
+
+    /** The synced pictures and clips, then what the web photos option has downloaded; or Unsplash's alone. */
     private List<File> listAll() {
         List<File> all = new ArrayList<>();
         if (dir == null) return all;
+        if (liveSetup != null) return Unsplash.list(dir);
         all.addAll(Media.list(new File(dir, Media.PICTURES)));
         if (webOn) all.addAll(WebPhotos.list(dir));
         return all;
     }
 
     /** Main thread: a web picture has landed and joins the pictures still to come. */
-    private void added(File picture) {
+    private void added() {
         if (!running) return;
         boolean first = images.isEmpty();
         images = listAll();
@@ -184,7 +194,7 @@ final class Slides {
 
     /** Fades the credit out and, for a web picture, back in with that picture's credit. */
     private void showCredit(String by) {
-        if (!webOn) return;
+        if (!online()) return;
         credit.animate().cancel();
         if (by.isEmpty()) {
             credit.animate().alpha(0f).setDuration(FADE_MS / 2).start();
@@ -199,7 +209,7 @@ final class Slides {
     void start() {
         running = true;
         empty.setVisibility(images.isEmpty() ? View.VISIBLE : View.GONE);
-        if (webOn && images.isEmpty()) {
+        if (online() && images.isEmpty()) {
             // Nothing downloaded yet: say that pictures are on their way instead of asking for a sync.
             ((TextView) empty.findViewById(R.id.emptyTitle)).setText(R.string.web_fetching_title);
             ((TextView) empty.findViewById(R.id.emptyBody)).setText(R.string.web_fetching_body);
@@ -210,7 +220,13 @@ final class Slides {
             WebPhotos fetcher = new WebPhotos(context, dir, webMinW, webMinH);
             web = fetcher;
             network = Executors.newSingleThreadExecutor();
-            network.execute(() -> fetcher.refresh(picture -> handler.post(() -> added(picture))));
+            network.execute(() -> fetcher.refresh(picture -> handler.post(this::added)));
+        }
+        if (liveSetup != null && network == null) {
+            Unsplash fetcher = new Unsplash(context, liveSetup, dir, webMinW, webMinH);
+            live = fetcher;
+            network = Executors.newSingleThreadExecutor();
+            network.execute(() -> fetcher.run(() -> handler.post(this::added)));
         }
         if (decoder == null) decoder = Executors.newSingleThreadExecutor();
         if (sharp != null) sharp.start();
@@ -224,6 +240,8 @@ final class Slides {
         decoder = null;
         if (web != null) web.stop();
         web = null;
+        if (live != null) live.stop();
+        live = null;
         if (network != null) network.shutdownNow();
         network = null;
         if (front != null) { cancel(front); release(front); }
@@ -235,6 +253,10 @@ final class Slides {
 
     /** Decoder thread: the picture after the last one by name, or the next of a shuffled round. */
     private File nextFile() {
+        if (liveSetup != null) {
+            Unsplash source = live;
+            return source == null ? null : source.next();
+        }
         String last = preferences.getString("image", "");
         File file;
         if (shuffle) {
@@ -258,12 +280,13 @@ final class Slides {
             // Skip unreadable pictures, but stop after one round so a folder of broken files doesn't spin.
             for (int tries = 0; tries < images.size() && bitmap == null && clip == null; tries++) {
                 File file = nextFile();
+                if (file == null) break;   // stopped meanwhile
                 if (Media.video(file.getName())) {
                     clip = file;
                 } else {
                     bitmap = sharp != null ? decodeSharp(file) : decode(file);
                     if (bitmap != null && caption != null) date = Photos.dateOf(file);
-                    if (bitmap != null && webOn) by = WebPhotos.credit(file);
+                    if (bitmap != null && online()) by = WebPhotos.credit(file);
                 }
             }
             Bitmap shown = bitmap;

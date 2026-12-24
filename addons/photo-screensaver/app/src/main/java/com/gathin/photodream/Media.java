@@ -51,6 +51,11 @@ final class Media {
         return null;
     }
 
+    /** True for unsplash.txt, which the provider takes but never hands back. */
+    static boolean isUnsplashSetup(List<String> segments) {
+        return segments != null && segments.size() == 1 && Unsplash.SETUP.equals(segments.get(0));
+    }
+
     /** True for "pictures" alone: a delete of it clears every picture and clip. */
     static boolean isFolder(List<String> segments) {
         return segments != null && segments.size() == 1 && PICTURES.equals(segments.get(0));
