@@ -26,7 +26,8 @@ enum RemoteButton {
                 return PASS;
             case KeyEvent.KEYCODE_DPAD_RIGHT:
                 return press ? NEXT : NOTHING;
-            case KeyEvent.KEYCODE_MENU: case KeyEvent.KEYCODE_SETTINGS: case KeyEvent.KEYCODE_NOTIFICATION:
+            // Down as well as Menu: TCL's firmware keeps the remote's menu button for its own quick settings.
+            case KeyEvent.KEYCODE_DPAD_DOWN: case KeyEvent.KEYCODE_MENU: case KeyEvent.KEYCODE_SETTINGS: case KeyEvent.KEYCODE_NOTIFICATION:
                 return press ? SETTINGS : NOTHING;
             default:
                 return press ? LEAVE : NOTHING;

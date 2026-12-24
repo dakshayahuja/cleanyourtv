@@ -154,7 +154,8 @@ name private use, so this is for your own TV with your own key; don't hand out a
 
 `PanelActivity` is the settings page: rows changed with Left and Right beside a small live picture of the screensaver,
 the categories as tiles, and the town for the weather. The original list with every option (`SettingsActivity`) is its
-last row. Menu opens it from the photos; so does the TV's own screensaver settings page.
+last row. Down opens it from the photos, and so does Menu where the TV passes it on (TCL opens its own quick settings);
+the TV's screensaver settings page has it too.
 
 The clock has five styles (`ClockStyle`): the plain one, and Modern, Classic, Elegant and Bold, with the date over a
 large time and the weather in words. Their fonts are cut-down copies of Outfit, Cormorant, Bodoni Moda, Jost and Big

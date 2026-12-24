@@ -5,7 +5,7 @@ import android.service.dreams.DreamService;
 import android.view.KeyEvent;
 
 /**
- * The system screensaver: the Scene. Right shows the next picture, Menu opens the settings, the volume and playback
+ * The system screensaver: the Scene. Right shows the next picture, Down opens the settings, the volume and playback
  * buttons do their own work, and any other key wakes the TV back to where it was.
  */
 public class PhotoDream extends DreamService {

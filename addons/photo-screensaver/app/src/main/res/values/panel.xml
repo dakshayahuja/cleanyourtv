@@ -24,7 +24,7 @@
     <string name="panel_other" translatable="false">Other options</string>
     <string name="panel_on" translatable="false">On</string>
     <string name="panel_off" translatable="false">Off</string>
-    <string name="panel_keys" translatable="false">While it is on:  Right for the next photo,  Menu for this page,  any other button to leave.</string>
+    <string name="panel_keys" translatable="false">While it is on:  Right for the next photo,  Down for these settings,  any other button to leave.</string>
 
     <string name="style_plain" translatable="false">Plain</string>
     <string name="style_outfit" translatable="false">Modern</string>

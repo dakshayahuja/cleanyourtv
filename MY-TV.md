@@ -31,13 +31,13 @@ launcher" in this fork, that is the set and that is the folder: start from its R
   (step 3 below, without `--christmas`).
 - **Screensaver:** Photos (`com.gathin.photodream`, `addons/photo-screensaver/` with this fork's live Unsplash source)
   starts after 10 idle minutes, or at once with the SonyLIV button (again, or Right: next photo): random scenery, 30 s
-  each, sharp 4K, Elegant clock, weather for Hyderabad. ≡ (Menu) while it shows opens its settings: categories, timing,
+  each, sharp 4K, Elegant clock, weather for Hyderabad. Down while it shows opens its settings (≡ is TCL's own quick settings): categories, timing,
   clock style, weather. The
   owner's Unsplash key and searches are only in the app's private storage on the TV; never commit them. Back to
   Google's: `settings put secure screensaver_components com.google.android.apps.tv.dreamx/.service.Backdrop`. `media_keeps_awake` (fork-only) holds the screen on
   while any app plays media sound, because Spotify doesn't. It runs in the Home-key helper, so it needs that helper
   bound. The TV also won't go to sleep by itself while music plays; pause it and the idle timer starts afresh.
-- **Launcher version:** 3.8 (branch `upgrade-3.8`) since 24 December 2026; 3.6 before it, from 6 December. 2.5 and the
+- **Launcher version:** 3.8 since 24 December 2026; 3.6 before it, from 6 December. 2.5 and the
   side-by-side preview were uninstalled. To go back to 3.6: `adb install -r` of
   `~/Documents/cleanyourtv-work/cleanyourtv-3.6-rollback-code17.apk` (3.6 rebuilt with 3.8's version code, since Android
   refuses a lower one), then push `config-on-tv-before-3.8.json` from the same
@@ -57,7 +57,7 @@ launcher" in this fork, that is the set and that is the folder: start from its R
 
 ## Local setup on the owner's Mac
 
-- Repo: `~/Documents/cleanyourtv` (`main` is what runs on the TV, now 3.8, the same as `upgrade-3.8`; `upgrade-3.6` is 3.6 and
+- Repo: `~/Documents/cleanyourtv` (`main` is what runs on the TV, now 3.8; `upgrade-3.6` is 3.6 and
   `backup/main-2.5` the old 2.5 `main`). Do not merge upstream `main` into them, or press "Sync fork" on GitHub: each is a
   release tag plus the TCL setup. For a new version, branch from `main`, merge the release tag, and move `main` once it
   runs on the TV.
